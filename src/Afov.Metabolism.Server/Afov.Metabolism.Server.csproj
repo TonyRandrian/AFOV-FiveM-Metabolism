@@ -13,4 +13,7 @@
     <ProjectReference Include="..\Afov.Metabolism.Core\Afov.Metabolism.Core.csproj" />
     <ProjectReference Include="..\Afov.Metabolism.Contracts\Afov.Metabolism.Contracts.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Modules\Vitals\" />
+  </ItemGroup>
 </Project>

@@ -1,7 +1,5 @@
 ﻿<Project Sdk="CitizenFX.Sdk.Client/0.2.3">
   <ItemGroup>
-    <Compile Include="..\Afov.Metabolism.Contracts\**\*.cs"
-             Exclude="..\Afov.Metabolism.Contracts\bin\**;..\Afov.Metabolism.Contracts\obj\**"
-             Link="Contracts\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\Afov.Metabolism.Contracts\**\*.cs" Exclude="..\Afov.Metabolism.Contracts\bin\**;..\Afov.Metabolism.Contracts\obj\**" Link="Contracts\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>
