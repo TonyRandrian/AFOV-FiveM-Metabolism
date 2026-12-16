@@ -17,7 +17,7 @@ public sealed class MetabolismConfig
         Gauges = [.. gauges ?? throw new ArgumentNullException(nameof(gauges))];
         NeedRates = [.. needRates ?? throw new ArgumentNullException(nameof(needRates))];
 
-        HashSet<string> gaugeIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        HashSet<string> gaugeIds = [with(StringComparer.OrdinalIgnoreCase)];
 
         foreach (NeedDrainRate rate in NeedRates)
         {
