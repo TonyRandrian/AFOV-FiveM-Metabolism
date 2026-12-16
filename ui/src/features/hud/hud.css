@@ -1,0 +1,50 @@
+.hud {
+  position: fixed;
+  left: 20px;
+  bottom: 230px;
+  width: 220px;
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  color: white;
+  text-shadow: 0 0 3px black;
+}
+
+.gauge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.gauge-label {
+  width: 80px;
+}
+
+.gauge-track {
+  flex: 1;
+  height: 6px;
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.gauge-fill {
+  height: 100%;
+}
+
+.gauge-value {
+  width: 34px;
+  text-align: right;
+}
+
+.gauge.is-critical .gauge-fill {
+  animation: blink 1s infinite;
+}
+
+.gauge.is-depleted {
+  opacity: 0.5;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.3;
+  }
+}

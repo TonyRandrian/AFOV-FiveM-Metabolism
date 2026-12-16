@@ -1,3 +1,13 @@
+import { useEffect } from 'react';
+import { Hud } from './features/hud/Hud';
+import { startDevMocks } from './shared/nui/devMocks';
+import { isInGame, postToClient } from './shared/nui/nuiClient';
+
 export default function App() {
-  return <div>Hello World</div>;
+  useEffect(() => {
+    if (isInGame) void postToClient('uiReady');
+    else startDevMocks();
+  }, []);
+
+  return <Hud />;
 }
