@@ -9,6 +9,7 @@ internal sealed class NeedDrainRateJson
     [JsonProperty(Required = Required.Always)]
     public string GaugeId { get; set; } = string.Empty;
 
+
     [JsonProperty(Required = Required.Always)]
     public float DrainPerSecond { get; set; }
 

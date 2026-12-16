@@ -8,7 +8,7 @@ using Afov.Metabolism.Server.Networking;
 using CitizenFX.Core;
 using CitizenFX.Core.Native;
 
-namespace Afov.Metabolism.Server.Modules.Vitals;
+namespace Afov.Metabolism.Server.Api.Commands;
 
 public sealed class GaugesDebugCommand
 {

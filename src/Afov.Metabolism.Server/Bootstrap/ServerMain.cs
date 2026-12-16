@@ -3,11 +3,11 @@
 using Afov.Metabolism.Core.Characters;
 using Afov.Metabolism.Core.Needs;
 using Afov.Metabolism.Core.Simulation;
+using Afov.Metabolism.Server.Api.Commands;
 using Afov.Metabolism.Server.Api.Events;
 using Afov.Metabolism.Server.Configuration;
-using Afov.Metabolism.Server.Configuration.Json;
+using Afov.Metabolism.Server.Configuration.Sources;
 using Afov.Metabolism.Server.Logging;
-using Afov.Metabolism.Server.Modules.Vitals;
 using Afov.Metabolism.Server.Networking;
 using Afov.Metabolism.Server.Persistence;
 

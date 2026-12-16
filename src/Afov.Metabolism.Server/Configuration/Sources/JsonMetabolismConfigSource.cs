@@ -3,10 +3,11 @@ using System.Collections.Generic;
 
 using Afov.Metabolism.Core.Needs;
 using Afov.Metabolism.Core.Vitals;
+using Afov.Metabolism.Server.Configuration.Json;
 
 using Newtonsoft.Json;
 
-namespace Afov.Metabolism.Server.Configuration.Json;
+namespace Afov.Metabolism.Server.Configuration.Sources;
 
 public sealed class JsonMetabolismConfigSource : IMetabolismConfigSource
 {

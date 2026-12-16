@@ -9,14 +9,18 @@ internal sealed class GaugeDefinitionJson
     [JsonProperty(Required = Required.Always)]
     public string Id { get; set; } = string.Empty;
 
+
     [JsonProperty(Required = Required.Always)]
     public float Min { get; set; }
+
 
     [JsonProperty(Required = Required.Always)]
     public float Max { get; set; }
 
+
     [JsonProperty(Required = Required.Always)]
     public float InitialValue { get; set; }
+
 
     public float? LowerCriticalThreshold { get; set; }
 
