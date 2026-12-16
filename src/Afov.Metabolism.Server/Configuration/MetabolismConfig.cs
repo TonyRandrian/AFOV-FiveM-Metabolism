@@ -19,6 +19,12 @@ public sealed class MetabolismConfig
 
         HashSet<string> gaugeIds = [with(StringComparer.OrdinalIgnoreCase)];
 
+        foreach (GaugeDefinition gauge in Gauges)
+        {
+            if (!gaugeIds.Add(gauge.Id))
+                throw new InvalidOperationException($"Gauge '{gauge.Id}' is defined twice");
+        }
+
         foreach (NeedDrainRate rate in NeedRates)
         {
             if (!gaugeIds.Contains(rate.GaugeId))
