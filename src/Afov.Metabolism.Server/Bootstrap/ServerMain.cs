@@ -3,6 +3,7 @@
 using Afov.Metabolism.Core.Characters;
 using Afov.Metabolism.Core.Needs;
 using Afov.Metabolism.Core.Simulation;
+using Afov.Metabolism.Server.Api.Events;
 using Afov.Metabolism.Server.Configuration;
 using Afov.Metabolism.Server.Configuration.Json;
 using Afov.Metabolism.Server.Logging;
@@ -49,9 +50,12 @@ public sealed class ServerMain : BaseScript
         connections.Register(EventHandlers);
         connections.JoinAlreadyConnected(Players);
 
+        GaugesSubscriptions gaugesSubscriptions = new(characters);
+        gaugesSubscriptions.Register(EventHandlers);
+
         new GaugesDebugCommand(characters, Players).Register();
 
-        Tick += new SimulationTicker(runner).OnTickAsync;
+        Tick += new SimulationTicker(runner, gaugesSubscriptions).OnTickAsync;
 
         _logger.Info($"Started with {config.Gauges.Count} gauges and {pipeline.Systems.Count} simulation systems.");
     }

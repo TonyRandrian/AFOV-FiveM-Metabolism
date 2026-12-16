@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 
 using Afov.Metabolism.Core.Simulation;
+using Afov.Metabolism.Server.Api.Events;
 
 using CitizenFX.Core;
 using CitizenFX.Core.Native;
@@ -13,12 +14,14 @@ internal sealed class SimulationTicker
     private const int IntervalMilliseconds = 1000;
 
     private readonly SimulationRunner _runner;
+    private readonly GaugesSubscriptions _gaugesSubscriptions;
     private long _lastTickTime;
 
 
-    public SimulationTicker(SimulationRunner runner)
+    public SimulationTicker(SimulationRunner runner, GaugesSubscriptions gaugesSubscriptions)
     {
         _runner = runner ?? throw new ArgumentNullException(nameof(runner));
+        _gaugesSubscriptions = gaugesSubscriptions ?? throw new ArgumentNullException(nameof(gaugesSubscriptions));
         _lastTickTime = API.GetGameTimer();
     }
 
@@ -31,5 +34,6 @@ internal sealed class SimulationTicker
         _lastTickTime = now;
 
         _runner.Tick(new TickContext(elapsedSeconds));
+        _gaugesSubscriptions.PublishAll();
     }
 }

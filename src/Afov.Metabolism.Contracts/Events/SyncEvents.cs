@@ -1,0 +1,7 @@
+﻿namespace Afov.Metabolism.Contracts.Events;
+
+public static class SyncEvents
+{
+    public const string ClientReady = "metabolism:sync:clientReady";
+    public const string GaugesUpdated = "metabolism:sync:gaugesUpdated";
+}
