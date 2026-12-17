@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 
 using Afov.Metabolism.Core.Simulation;
 using Afov.Metabolism.Server.Api.Events;
+using Afov.Metabolism.Server.Integrations;
 
 using CitizenFX.Core;
 using CitizenFX.Core.Native;
@@ -14,13 +15,18 @@ internal sealed class SimulationTicker
     private const int IntervalMilliseconds = 1000;
 
     private readonly SimulationRunner _runner;
+    private readonly WeatherAmbientTemperature _ambientTemperature;
     private readonly GaugesSubscriptions _gaugesSubscriptions;
     private long _lastTickTime;
 
 
-    public SimulationTicker(SimulationRunner runner, GaugesSubscriptions gaugesSubscriptions)
+    public SimulationTicker(
+        SimulationRunner runner,
+        WeatherAmbientTemperature ambientTemperature,
+        GaugesSubscriptions gaugesSubscriptions)
     {
         _runner = runner ?? throw new ArgumentNullException(nameof(runner));
+        _ambientTemperature = ambientTemperature ?? throw new ArgumentNullException(nameof(ambientTemperature));
         _gaugesSubscriptions = gaugesSubscriptions ?? throw new ArgumentNullException(nameof(gaugesSubscriptions));
         _lastTickTime = API.GetGameTimer();
     }
@@ -33,7 +39,7 @@ internal sealed class SimulationTicker
         float elapsedSeconds = Math.Max(0L, now - _lastTickTime) / 1000f;
         _lastTickTime = now;
 
-        _runner.Tick(new TickContext(elapsedSeconds));
+        _runner.Tick(new TickContext(elapsedSeconds, _ambientTemperature.ReadCelsius()));
         _gaugesSubscriptions.PublishAll();
     }
 }

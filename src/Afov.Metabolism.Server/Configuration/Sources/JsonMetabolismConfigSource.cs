@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
+using Afov.Metabolism.Core.Environment;
 using Afov.Metabolism.Core.Needs;
 using Afov.Metabolism.Core.Vitals;
 using Afov.Metabolism.Server.Configuration.Json;
@@ -13,6 +14,7 @@ public sealed class JsonMetabolismConfigSource : IMetabolismConfigSource
 {
     private const string VitalsFile = "config/vitals.json";
     private const string NeedsFile = "config/needs.json";
+    private const string BodyTemperatureFile = "config/body-temperature.json";
 
 
     private static readonly JsonSerializerSettings Settings = new()
@@ -34,28 +36,29 @@ public sealed class JsonMetabolismConfigSource : IMetabolismConfigSource
             (VitalsFile, entry => entry.ToDefinition());
         List<NeedDrainRate> needRates = ReadEntries<NeedDrainRateJson, NeedDrainRate>
             (NeedsFile, entry => entry.ToRate());
+        BodyTemperatureSettings bodyTemperature = ReadObject<BodyTemperatureJson, BodyTemperatureSettings>
+            (BodyTemperatureFile, entry => entry.ToSettings());
 
-        return new MetabolismConfig(gauges, needRates);
+        return new MetabolismConfig(gauges, needRates, bodyTemperature);
+    }
+
+    private TResult ReadObject<TJson, TResult>(string path, Func<TJson, TResult> convert)
+    {
+        TJson entry = Deserialize<TJson>(path);
+
+        try
+        {
+            return convert(entry);
+        }
+        catch (ArgumentException exception)
+        {
+            throw new InvalidOperationException($"{path}: {exception.Message}", exception);
+        }
     }
 
     private List<TResult> ReadEntries<TJson, TResult>(string path, Func<TJson, TResult> convert)
     {
-        string? json = _readFile(path);
-
-        if (string.IsNullOrWhiteSpace(json))
-            throw new InvalidOperationException($"{path}: file is missing or empty.");
-
-        List<TJson> entries;
-        try
-        {
-            entries = JsonConvert.DeserializeObject<List<TJson>>(json!, Settings)
-                ?? throw new InvalidOperationException($"{path}: expected a JSON array.");
-        }
-        catch (JsonException exception)
-        {
-            throw new InvalidOperationException($"{path}: {exception.Message}", exception);
-        }
-
+        List<TJson> entries = Deserialize<List<TJson>>(path);
         List<TResult> results = [with(entries.Count)];
 
         for (int i = 0; i < entries.Count; i++)
@@ -71,5 +74,23 @@ public sealed class JsonMetabolismConfigSource : IMetabolismConfigSource
         }
 
         return results;
+    }
+
+    private T Deserialize<T>(string path)
+    {
+        string? json = _readFile(path);
+
+        if (string.IsNullOrWhiteSpace(json))
+            throw new InvalidOperationException($"{path}: file is missing or empty.");
+
+        try
+        {
+            return JsonConvert.DeserializeObject<T>(json!, Settings)
+                ?? throw new InvalidOperationException($"{path}: file is empty");
+        }
+        catch (JsonException exception)
+        {
+            throw new InvalidOperationException($"{path}: {exception.Message}", exception);
+        }
     }
 }

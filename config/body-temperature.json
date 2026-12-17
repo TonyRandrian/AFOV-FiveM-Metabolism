@@ -1,0 +1,9 @@
+{
+  "gaugeId": "Temperature",
+  "normalCelsius": 37.0,
+  "comfortMinCelsius": 15.0,
+  "comfortMaxCelsius": 26.0,
+  "coldSensitivity": 0.15,
+  "heatSensitivity": 0.25,
+  "responseSeconds": 30.0
+}

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
+using Afov.Metabolism.Core.Environment;
 using Afov.Metabolism.Core.Needs;
 using Afov.Metabolism.Core.Vitals;
 
@@ -10,12 +11,17 @@ public sealed class MetabolismConfig
 {
     public IReadOnlyList<GaugeDefinition> Gauges { get; }
     public IReadOnlyList<NeedDrainRate> NeedRates { get; }
+    public BodyTemperatureSettings BodyTemperature { get; }
 
 
-    public MetabolismConfig(IEnumerable<GaugeDefinition> gauges, IEnumerable<NeedDrainRate> needRates)
+    public MetabolismConfig(
+        IEnumerable<GaugeDefinition> gauges, 
+        IEnumerable<NeedDrainRate> needRates,
+        BodyTemperatureSettings bodyTemperature)
     {
         Gauges = [.. gauges ?? throw new ArgumentNullException(nameof(gauges))];
         NeedRates = [.. needRates ?? throw new ArgumentNullException(nameof(needRates))];
+        BodyTemperature = bodyTemperature ?? throw new ArgumentNullException(nameof(bodyTemperature));
 
         HashSet<string> gaugeIds = [with(StringComparer.OrdinalIgnoreCase)];
 
@@ -30,6 +36,9 @@ public sealed class MetabolismConfig
             if (!gaugeIds.Contains(rate.GaugeId))
                 throw new InvalidOperationException($"Need '{rate.GaugeId}' refers to a gauge that does not exist.");
         }
+
+        if (!gaugeIds.Contains(BodyTemperature.GaugeId))
+            throw new InvalidOperationException($"Body temperature refers to gauge '{BodyTemperature.GaugeId}' that does not exist");
     }
 
 }

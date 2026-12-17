@@ -1,12 +1,14 @@
 ﻿using System;
 
 using Afov.Metabolism.Core.Characters;
+using Afov.Metabolism.Core.Environment;
 using Afov.Metabolism.Core.Needs;
 using Afov.Metabolism.Core.Simulation;
 using Afov.Metabolism.Server.Api.Commands;
 using Afov.Metabolism.Server.Api.Events;
 using Afov.Metabolism.Server.Configuration;
 using Afov.Metabolism.Server.Configuration.Sources;
+using Afov.Metabolism.Server.Integrations;
 using Afov.Metabolism.Server.Logging;
 using Afov.Metabolism.Server.Networking;
 using Afov.Metabolism.Server.Persistence;
@@ -40,7 +42,8 @@ public sealed class ServerMain : BaseScript
 
         SimulationPipeline pipeline = new(
         [
-            new NeedsSystem(config.NeedRates)
+            new NeedsSystem(config.NeedRates),
+            new BodyTemperatureSystem(config.BodyTemperature)
         ]);
 
         ActiveCharacters characters = new(new InMemoryCharacterRepository(), new CharacterFactory(config.Gauges));
@@ -55,7 +58,7 @@ public sealed class ServerMain : BaseScript
 
         new GaugesDebugCommand(characters, Players).Register();
 
-        Tick += new SimulationTicker(runner, gaugesSubscriptions).OnTickAsync;
+        Tick += new SimulationTicker(runner, new WeatherAmbientTemperature(GlobalState), gaugesSubscriptions).OnTickAsync;
 
         _logger.Info($"Started with {config.Gauges.Count} gauges and {pipeline.Systems.Count} simulation systems.");
     }
