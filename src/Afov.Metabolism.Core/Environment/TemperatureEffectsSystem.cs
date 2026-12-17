@@ -9,7 +9,7 @@ public sealed class TemperatureEffectsSystem : ISimulationSystem
     private readonly string _temperatureGaugeId;
     private readonly TemperatureEffectsSettings _settings;
 
-    public SimulationPhase Phase => throw new System.NotImplementedException();
+    public SimulationPhase Phase => SimulationPhase.Consequences;
 
 
     public TemperatureEffectsSystem(string temperatureGaugeId, TemperatureEffectsSettings settings)

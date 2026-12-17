@@ -42,7 +42,7 @@ public sealed class JsonMetabolismConfigSource : IMetabolismConfigSource
         TemperatureEffectsSettings temperatureEffects = ReadObject<TemperatureEffectsJson, TemperatureEffectsSettings>
             (TemperatureEffectsFile, entry => entry.ToSettings());
 
-        return new MetabolismConfig(gauges, needRates, bodyTemperature);
+        return new MetabolismConfig(gauges, needRates, bodyTemperature, temperatureEffects);
     }
 
     private TResult ReadObject<TJson, TResult>(string path, Func<TJson, TResult> convert)
