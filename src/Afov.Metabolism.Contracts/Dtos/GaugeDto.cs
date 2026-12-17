@@ -2,10 +2,10 @@
 
 public sealed class GaugeDto
 {
-    public string Id { get; set; } = string.Empty;
-    public float Value { get; set; }
-    public float Min { get; set;}
-    public float Max { get; set; }
+    public string Id { get; }
+    public float Value { get; }
+    public float Min { get; }
+    public float Max { get; }
     public string Status { get; }
 
 
