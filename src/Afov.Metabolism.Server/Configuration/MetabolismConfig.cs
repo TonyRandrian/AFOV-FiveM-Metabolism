@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
+using Afov.Metabolism.Core.Effects;
 using Afov.Metabolism.Core.Environment;
 using Afov.Metabolism.Core.Needs;
 using Afov.Metabolism.Core.Vitals;
@@ -13,18 +14,21 @@ public sealed class MetabolismConfig
     public IReadOnlyList<NeedDrainRate> NeedRates { get; }
     public BodyTemperatureSettings BodyTemperature { get; }
     public TemperatureEffectsSettings TemperatureEffects { get; }
+    public IReadOnlyList<GaugeEffectRule> BodyEffects { get; }
 
 
     public MetabolismConfig(
         IEnumerable<GaugeDefinition> gauges, 
         IEnumerable<NeedDrainRate> needRates,
         BodyTemperatureSettings bodyTemperature,
-        TemperatureEffectsSettings temperatureEffects)
+        TemperatureEffectsSettings temperatureEffects,
+        IEnumerable<GaugeEffectRule> bodyEffects)
     {
         Gauges = [.. gauges ?? throw new ArgumentNullException(nameof(gauges))];
         NeedRates = [.. needRates ?? throw new ArgumentNullException(nameof(needRates))];
         BodyTemperature = bodyTemperature ?? throw new ArgumentNullException(nameof(bodyTemperature));
         TemperatureEffects = temperatureEffects ?? throw new ArgumentNullException(nameof(temperatureEffects));
+        BodyEffects = [.. bodyEffects ?? throw new ArgumentNullException(nameof(bodyEffects))];
 
         HashSet<string> gaugeIds = [with(StringComparer.OrdinalIgnoreCase)];
 
@@ -40,6 +44,9 @@ public sealed class MetabolismConfig
         EnsureGaugeExists(gaugeIds, BodyTemperature.GaugeId, "Body temperature");
         EnsureGaugeExists(gaugeIds, TemperatureEffects.ThirstGaugeId, "Temperature effects");
         EnsureGaugeExists(gaugeIds, TemperatureEffects.HealthGaugeId, "Temperature effects");
+
+        foreach (GaugeEffectRule rule in BodyEffects)
+            EnsureGaugeExists(gaugeIds, rule.GaugeId, "Body effect");
     }
 
     private static void EnsureGaugeExists(HashSet<string> gaugeIds, string gaugeId, string owner)

@@ -26,6 +26,8 @@ public sealed class SimulationPipeline
     {
         Guard.NotNull(state, nameof(state));
 
+        state.Effects.Reset();
+
         for (int i = 0; i < _systems.Length; i++)
             _systems[i].Update(state, context);
     }

@@ -1,0 +1,23 @@
+[
+  {
+    "gaugeId": "Temperature",
+    "effect": "Shiver",
+    "start": 36.0,
+    "full": 35.0,
+    "strength": 1.0
+  },
+  {
+    "gaugeId": "Temperature",
+    "effect": "Slowdown",
+    "start": 35.5,
+    "full": 34.5,
+    "strength": 0.4
+  },
+  {
+    "gaugeId": "Temperature",
+    "effect": "Blur",
+    "start": 38.0,
+    "full": 39.5,
+    "strength": 0.6
+  }
+]

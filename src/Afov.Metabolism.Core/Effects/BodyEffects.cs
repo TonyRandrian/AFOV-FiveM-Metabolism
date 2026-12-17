@@ -11,15 +11,31 @@ public sealed class BodyEffects
     public float SpeedMultiplier { get; private set; } = 1f;
 
 
-    public void Set(float shiver, float blur, float speedMultiplier)
+    public void Reset()
     {
-        Shiver = Clamp01(Guard.Finite(shiver, nameof(shiver)));
-        Blur = Clamp01(Guard.Finite(blur, nameof(blur)));
-        SpeedMultiplier = Clamp01(Guard.Finite(speedMultiplier, nameof(speedMultiplier)));
+        Shiver = 0f;
+        Blur = 0f;
+        SpeedMultiplier = 1;
     }
 
-    private static float Clamp01(float value)
+    public void Apply(BodyEffect effect, float intensity)
     {
-        return Math.Max(0f, Math.Min(1f, value));
+        float value = Math.Max(0f, Math.Min(1f,
+            Guard.Finite(intensity, nameof(intensity))));
+
+        switch (effect)
+        {
+            case BodyEffect.Shiver:
+                Shiver = Math.Max(Shiver, value);
+                break;
+            case BodyEffect.Blur:
+                Blur = Math.Max(Blur, value);
+                break;
+            case BodyEffect.Slowdown:
+                SpeedMultiplier *= 1f - value;
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(effect), effect, "Unknown body effect");
+        }
     }
 }

@@ -1,6 +1,7 @@
 ﻿using System;
 
 using Afov.Metabolism.Core.Characters;
+using Afov.Metabolism.Core.Effects;
 using Afov.Metabolism.Core.Environment;
 using Afov.Metabolism.Core.Needs;
 using Afov.Metabolism.Core.Simulation;
@@ -44,7 +45,8 @@ public sealed class ServerMain : BaseScript
         [
             new NeedsSystem(config.NeedRates),
             new BodyTemperatureSystem(config.BodyTemperature),
-            new TemperatureEffectsSystem(config.BodyTemperature.GaugeId, config.TemperatureEffects)
+            new TemperatureEffectsSystem(config.BodyTemperature.GaugeId, config.TemperatureEffects),
+            new GaugeEffectsSystem(config.BodyEffects)
         ]);
 
         ActiveCharacters characters = new(new InMemoryCharacterRepository(), new CharacterFactory(config.Gauges));

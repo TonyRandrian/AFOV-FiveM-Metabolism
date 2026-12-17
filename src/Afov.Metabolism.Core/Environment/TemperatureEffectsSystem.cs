@@ -28,10 +28,5 @@ public sealed class TemperatureEffectsSystem : ISimulationSystem
         float damage = (_settings.ColdDamage.Resolve(celsius) +
             _settings.HeatDamage.Resolve(celsius)) * context.DeltaSeconds;
         state.Gauges.Get(_settings.HealthGaugeId).Decrease(damage);
-
-        state.Effects.Set(
-            _settings.Shiver.Resolve(celsius),
-            _settings.Blur.Resolve(celsius),
-            1f - _settings.Slowdown.Resolve(celsius));
     }
 }
