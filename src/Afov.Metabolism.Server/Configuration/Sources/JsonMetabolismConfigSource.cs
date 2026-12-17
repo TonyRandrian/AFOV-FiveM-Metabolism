@@ -15,6 +15,7 @@ public sealed class JsonMetabolismConfigSource : IMetabolismConfigSource
     private const string VitalsFile = "config/vitals.json";
     private const string NeedsFile = "config/needs.json";
     private const string BodyTemperatureFile = "config/body-temperature.json";
+    private const string TemperatureEffectsFile = "config/temperature-effects.json";
 
 
     private static readonly JsonSerializerSettings Settings = new()
@@ -38,6 +39,8 @@ public sealed class JsonMetabolismConfigSource : IMetabolismConfigSource
             (NeedsFile, entry => entry.ToRate());
         BodyTemperatureSettings bodyTemperature = ReadObject<BodyTemperatureJson, BodyTemperatureSettings>
             (BodyTemperatureFile, entry => entry.ToSettings());
+        TemperatureEffectsSettings temperatureEffects = ReadObject<TemperatureEffectsJson, TemperatureEffectsSettings>
+            (TemperatureEffectsFile, entry => entry.ToSettings());
 
         return new MetabolismConfig(gauges, needRates, bodyTemperature);
     }

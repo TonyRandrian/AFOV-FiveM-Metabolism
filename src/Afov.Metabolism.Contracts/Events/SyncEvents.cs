@@ -4,4 +4,5 @@ public static class SyncEvents
 {
     public const string ClientReady = "metabolism:sync:clientReady";
     public const string GaugesUpdated = "metabolism:sync:gaugesUpdated";
+    public const string EffectsUpdated = "metabolism:sync:effectsUpdated";
 }

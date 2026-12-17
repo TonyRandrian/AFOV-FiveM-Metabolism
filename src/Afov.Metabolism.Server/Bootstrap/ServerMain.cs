@@ -43,7 +43,8 @@ public sealed class ServerMain : BaseScript
         SimulationPipeline pipeline = new(
         [
             new NeedsSystem(config.NeedRates),
-            new BodyTemperatureSystem(config.BodyTemperature)
+            new BodyTemperatureSystem(config.BodyTemperature),
+            new TemperatureEffectsSystem(config.BodyTemperature.GaugeId, config.TemperatureEffects)
         ]);
 
         ActiveCharacters characters = new(new InMemoryCharacterRepository(), new CharacterFactory(config.Gauges));
@@ -53,12 +54,12 @@ public sealed class ServerMain : BaseScript
         connections.Register(EventHandlers);
         connections.JoinAlreadyConnected(Players);
 
-        GaugesSubscriptions gaugesSubscriptions = new(characters);
-        gaugesSubscriptions.Register(EventHandlers);
+        ClientSubscriptions clientSubscriptions = new(characters);
+        clientSubscriptions.Register(EventHandlers);
 
         new GaugesDebugCommand(characters, Players).Register();
 
-        Tick += new SimulationTicker(runner, new WeatherAmbientTemperature(GlobalState), gaugesSubscriptions).OnTickAsync;
+        Tick += new SimulationTicker(runner, new WeatherAmbientTemperature(GlobalState), clientSubscriptions).OnTickAsync;
 
         _logger.Info($"Started with {config.Gauges.Count} gauges and {pipeline.Systems.Count} simulation systems.");
     }

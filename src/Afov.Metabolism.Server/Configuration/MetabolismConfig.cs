@@ -12,16 +12,19 @@ public sealed class MetabolismConfig
     public IReadOnlyList<GaugeDefinition> Gauges { get; }
     public IReadOnlyList<NeedDrainRate> NeedRates { get; }
     public BodyTemperatureSettings BodyTemperature { get; }
+    public TemperatureEffectsSettings TemperatureEffects { get; }
 
 
     public MetabolismConfig(
         IEnumerable<GaugeDefinition> gauges, 
         IEnumerable<NeedDrainRate> needRates,
-        BodyTemperatureSettings bodyTemperature)
+        BodyTemperatureSettings bodyTemperature,
+        TemperatureEffectsSettings temperatureEffects)
     {
         Gauges = [.. gauges ?? throw new ArgumentNullException(nameof(gauges))];
         NeedRates = [.. needRates ?? throw new ArgumentNullException(nameof(needRates))];
         BodyTemperature = bodyTemperature ?? throw new ArgumentNullException(nameof(bodyTemperature));
+        TemperatureEffects = temperatureEffects ?? throw new ArgumentNullException(nameof(temperatureEffects));
 
         HashSet<string> gaugeIds = [with(StringComparer.OrdinalIgnoreCase)];
 
@@ -32,13 +35,16 @@ public sealed class MetabolismConfig
         }
 
         foreach (NeedDrainRate rate in NeedRates)
-        {
-            if (!gaugeIds.Contains(rate.GaugeId))
-                throw new InvalidOperationException($"Need '{rate.GaugeId}' refers to a gauge that does not exist.");
-        }
+            EnsureGaugeExists(gaugeIds, rate.GaugeId, "Need");
 
-        if (!gaugeIds.Contains(BodyTemperature.GaugeId))
-            throw new InvalidOperationException($"Body temperature refers to gauge '{BodyTemperature.GaugeId}' that does not exist");
+        EnsureGaugeExists(gaugeIds, BodyTemperature.GaugeId, "Body temperature");
+        EnsureGaugeExists(gaugeIds, TemperatureEffects.ThirstGaugeId, "Temperature effects");
+        EnsureGaugeExists(gaugeIds, TemperatureEffects.HealthGaugeId, "Temperature effects");
     }
 
+    private static void EnsureGaugeExists(HashSet<string> gaugeIds, string gaugeId, string owner)
+    {
+        if (!gaugeIds.Contains(gaugeId))
+            throw new InvalidOperationException($"{owner} refers to gauge '{gaugeId}' that does not exist");
+    }
 }

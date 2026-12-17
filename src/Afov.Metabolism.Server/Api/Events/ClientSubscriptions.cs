@@ -10,13 +10,14 @@ using CitizenFX.Core;
 
 namespace Afov.Metabolism.Server.Api.Events;
 
-internal sealed class GaugesSubscriptions
+internal sealed class ClientSubscriptions
 {
     private readonly ActiveCharacters _characters;
-    private readonly Dictionary<string, GaugesPublisher> _publishers = [with(StringComparer.Ordinal)];
+    private readonly Dictionary<string, GaugesPublisher> _gauges = [with(StringComparer.Ordinal)];
+    private readonly Dictionary<string, EffectsPublisher> _effects = [with(StringComparer.Ordinal)];
 
 
-    public GaugesSubscriptions(ActiveCharacters characters)
+    public ClientSubscriptions(ActiveCharacters characters)
     {
         _characters = characters ?? throw new ArgumentNullException(nameof(characters));
     }
@@ -29,29 +30,35 @@ internal sealed class GaugesSubscriptions
 
     public void PublishAll()
     {
-        foreach (KeyValuePair<string, GaugesPublisher> subscription in _publishers)
-            Publish(subscription.Key, subscription.Value);
+        foreach (string characterId in _gauges.Keys)
+            Publish(characterId);
     }
 
     private void OnClientReady([FromSource] Player player)
     {
         string characterId = PlayerIdentity.CharacterIdOf(player);
 
-        GaugesPublisher publisher = new(player);
-        _publishers[characterId] = publisher;
-        Publish(characterId, publisher);
+        _gauges[characterId] = new GaugesPublisher(player);
+        _effects[characterId] = new EffectsPublisher(player);
+        Publish(characterId);
     }
 
     private void OnPlayerDropped([FromSource] Player player, string reason)
     {
-        _publishers.Remove(PlayerIdentity.CharacterIdOf(player));
+        string characterId = PlayerIdentity.CharacterIdOf(player);
+
+        _gauges.Remove(characterId);
+        _effects.Remove(characterId);
     }
 
-    private void Publish(string characterId, GaugesPublisher publisher)
+    private void Publish(string characterId)
     {
         CharacterState? character = _characters.Find(characterId);
 
-        if (character is not null)
-            publisher.Publish(character.Gauges);
+        if (character is null)
+            return;
+
+        _gauges[characterId].Publish(character.Gauges);
+        _effects[characterId].Publish(character.Effects);
     }
 }

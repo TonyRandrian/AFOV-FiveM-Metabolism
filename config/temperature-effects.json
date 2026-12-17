@@ -1,0 +1,34 @@
+{
+  "thirstGaugeId": "Thirst",
+  "healthGaugeId": "Health",
+  "shiver": {
+    "startCelsius": 36.0,
+    "fullCelsius": 35.0,
+    "strength": 1.0
+  },
+  "slowdown": {
+    "startCelsius": 35.5,
+    "fullCelsius": 34.5,
+    "strength": 0.4
+  },
+  "coldDamage": {
+    "startCelsius": 35.0,
+    "fullCelsius": 34.0,
+    "strength": 0.5
+  },
+  "thirst": {
+    "startCelsius": 37.5,
+    "fullCelsius": 38.5,
+    "strength": 2.0
+  },
+  "blur": {
+    "startCelsius": 38.0,
+    "fullCelsius": 39.5,
+    "strength": 0.6
+  },
+  "heatDamage": {
+    "startCelsius": 39.0,
+    "fullCelsius": 41.0,
+    "strength": 0.5
+  }
+}
