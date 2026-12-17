@@ -58,9 +58,9 @@
   {
     "id": "Temperature",
     "min": 34,
-    "max": 39,
+    "max": 41,
     "initialValue": 37,
     "lowerCriticalThreshold": 35,
-    "upperCriticalThreshold": 39
+    "upperCriticalThreshold": 38
   }
 ]
