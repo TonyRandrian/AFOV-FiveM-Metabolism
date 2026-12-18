@@ -1,0 +1,16 @@
+[
+  {
+    "gaugeId": "Stamina",
+    "activity": "Sprinting",
+    "drainPerSecond": 8.0,
+    "regenPerSecond": 5.0,
+    "regenDelaySeconds": 5.0
+  },
+  {
+    "gaugeId": "Apnea",
+    "activity": "Underwater",
+    "drainPerSecond": 5.0,
+    "regenPerSecond": 10.0,
+    "regenDelaySeconds": 5.0
+  }
+]

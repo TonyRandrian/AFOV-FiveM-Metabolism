@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 using Afov.Metabolism.Core.Effects;
 using Afov.Metabolism.Core.Environment;
+using Afov.Metabolism.Core.Exertion;
 using Afov.Metabolism.Core.Needs;
 using Afov.Metabolism.Core.Vitals;
 
@@ -12,6 +13,7 @@ public sealed class MetabolismConfig
 {
     public IReadOnlyList<GaugeDefinition> Gauges { get; }
     public IReadOnlyList<NeedDrainRate> NeedRates { get; }
+    public IReadOnlyList<ActivityGaugeRule> ActivityGauges { get; }
     public BodyTemperatureSettings BodyTemperature { get; }
     public IReadOnlyList<GaugeInfluenceRule> GaugeInfluences { get; }
     public IReadOnlyList<GaugeEffectRule> BodyEffects { get; }
@@ -21,6 +23,7 @@ public sealed class MetabolismConfig
     public MetabolismConfig(
         IEnumerable<GaugeDefinition> gauges,
         IEnumerable<NeedDrainRate> needRates,
+        IEnumerable<ActivityGaugeRule> activityGauges,
         BodyTemperatureSettings bodyTemperature,
         IEnumerable<GaugeInfluenceRule> gaugeInfluences,
         IEnumerable<GaugeEffectRule> bodyEffects,
@@ -28,6 +31,7 @@ public sealed class MetabolismConfig
     {
         Gauges = [.. gauges ?? throw new ArgumentNullException(nameof(gauges))];
         NeedRates = [.. needRates ?? throw new ArgumentNullException(nameof(needRates))];
+        ActivityGauges = [.. activityGauges ?? throw new ArgumentNullException(nameof(activityGauges))];
         BodyTemperature = bodyTemperature ?? throw new ArgumentNullException(nameof(bodyTemperature));
         GaugeInfluences = [.. gaugeInfluences ?? throw new ArgumentNullException(nameof(gaugeInfluences))];
         BodyEffects = [.. bodyEffects ?? throw new ArgumentNullException(nameof(bodyEffects))];
@@ -57,6 +61,9 @@ public sealed class MetabolismConfig
 
         foreach (GaugeAnimationRule rule in GaugeAnimations)
             EnsureGaugeExists(gaugeIds, rule.GaugeId, "Gauge animation");
+
+        foreach (ActivityGaugeRule rule in ActivityGauges)
+            EnsureGaugeExists(gaugeIds, rule.GaugeId, "Activity gauge");
     }
 
     private static void EnsureGaugeExists(HashSet<string> gaugeIds, string gaugeId, string owner)

@@ -3,6 +3,7 @@
 using Afov.Metabolism.Core.Characters;
 using Afov.Metabolism.Core.Effects;
 using Afov.Metabolism.Core.Environment;
+using Afov.Metabolism.Core.Exertion;
 using Afov.Metabolism.Core.Needs;
 using Afov.Metabolism.Core.Simulation;
 using Afov.Metabolism.Server.Api.Commands;
@@ -44,6 +45,7 @@ public sealed class ServerMain : BaseScript
         SimulationPipeline pipeline = new(
         [
             new NeedsSystem(config.NeedRates),
+            new ActivityGaugesSystem(config.ActivityGauges),
             new BodyTemperatureSystem(config.BodyTemperature),
             new GaugeInfluencesSystem(config.GaugeInfluences),
             new GaugeEffectsSystem(config.BodyEffects),

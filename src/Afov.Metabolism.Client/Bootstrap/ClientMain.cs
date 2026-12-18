@@ -1,6 +1,7 @@
 ﻿using Afov.Metabolism.Client.Actuators;
 using Afov.Metabolism.Client.Api;
 using Afov.Metabolism.Client.Nui;
+using Afov.Metabolism.Client.Sensors;
 
 using CitizenFX.Core;
 
@@ -19,6 +20,7 @@ public sealed class ClientMain : BaseScript
         FlyActuator flies = new();
         WalkStyleActuator walkStyle = new();
         PeriodicAnimationActuator animation = new();
+        ActivitySensor activity = new();
 
         new EffectsListener(shiver, screenBlur, movementSpeed, flies).Start(EventHandlers);
         new AnimationsListener(walkStyle, animation).Start(EventHandlers);
@@ -29,6 +31,7 @@ public sealed class ClientMain : BaseScript
         Tick += flies.OnTickAsync;
         Tick += walkStyle.OnTickAsync;
         Tick += animation.OnTickAsync;
+        Tick += activity.OnTickAsync;
 
         Debug.WriteLine("[Metabolism] Client started");
     }

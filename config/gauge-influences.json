@@ -33,5 +33,12 @@
     "start": 1.0,
     "full": 0.0,
     "drainPerSecond": 0.05
+  },
+  {
+    "sourceGaugeId": "Apnea",
+    "targetGaugeId": "Health",
+    "start": 1.0,
+    "full": 0.0,
+    "drainPerSecond": 20.0
   }
 ]

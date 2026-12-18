@@ -8,6 +8,7 @@ public sealed class CharacterState
 {
     public GaugeSet Gauges { get; }
     public BodyEffects Effects { get; } = new();
+    public ActivityState Activity { get; } = new();
 
 
     public CharacterState(GaugeSet gauges)

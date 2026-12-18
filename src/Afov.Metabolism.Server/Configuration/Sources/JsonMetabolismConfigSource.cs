@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 using Afov.Metabolism.Core.Effects;
 using Afov.Metabolism.Core.Environment;
+using Afov.Metabolism.Core.Exertion;
 using Afov.Metabolism.Core.Needs;
 using Afov.Metabolism.Core.Vitals;
 using Afov.Metabolism.Server.Configuration.Json;
@@ -19,6 +20,7 @@ public sealed class JsonMetabolismConfigSource : IMetabolismConfigSource
     private const string BodyEffectsFile = "config/body-effects.json";
     private const string GaugeInfluencesFile = "config/gauge-influences.json";
     private const string GaugeAnimationsFile = "config/gauge-animations.json";
+    private const string ActivityGaugesFile = "config/activity-gauges.json";
 
 
     private static readonly JsonSerializerSettings Settings = new()
@@ -48,8 +50,10 @@ public sealed class JsonMetabolismConfigSource : IMetabolismConfigSource
             (BodyEffectsFile, entry => entry.ToRule());
         List<GaugeAnimationRule> gaugeAnimations = ReadEntries<GaugeAnimationRuleJson, GaugeAnimationRule>
             (GaugeAnimationsFile, entry => entry.ToRule());
+        List<ActivityGaugeRule> activityGauges = ReadEntries<ActivityGaugeRuleJson, ActivityGaugeRule>
+            (ActivityGaugesFile, entry => entry.ToRule());
 
-        return new MetabolismConfig(gauges, needRates, bodyTemperature, gaugeInfluences, bodyEffects, gaugeAnimations);
+        return new MetabolismConfig(gauges, needRates, activityGauges, bodyTemperature, gaugeInfluences, bodyEffects, gaugeAnimations);
     }
 
     private TResult ReadObject<TJson, TResult>(string path, Func<TJson, TResult> convert)
