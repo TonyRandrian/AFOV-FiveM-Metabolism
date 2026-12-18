@@ -13,21 +13,21 @@ public sealed class MetabolismConfig
     public IReadOnlyList<GaugeDefinition> Gauges { get; }
     public IReadOnlyList<NeedDrainRate> NeedRates { get; }
     public BodyTemperatureSettings BodyTemperature { get; }
-    public TemperatureEffectsSettings TemperatureEffects { get; }
+    public IReadOnlyList<GaugeInfluenceRule> GaugeInfluences { get; }
     public IReadOnlyList<GaugeEffectRule> BodyEffects { get; }
 
 
     public MetabolismConfig(
-        IEnumerable<GaugeDefinition> gauges, 
+        IEnumerable<GaugeDefinition> gauges,
         IEnumerable<NeedDrainRate> needRates,
         BodyTemperatureSettings bodyTemperature,
-        TemperatureEffectsSettings temperatureEffects,
+        IEnumerable<GaugeInfluenceRule> gaugeInfluences,
         IEnumerable<GaugeEffectRule> bodyEffects)
     {
         Gauges = [.. gauges ?? throw new ArgumentNullException(nameof(gauges))];
         NeedRates = [.. needRates ?? throw new ArgumentNullException(nameof(needRates))];
         BodyTemperature = bodyTemperature ?? throw new ArgumentNullException(nameof(bodyTemperature));
-        TemperatureEffects = temperatureEffects ?? throw new ArgumentNullException(nameof(temperatureEffects));
+        GaugeInfluences = [.. gaugeInfluences ?? throw new ArgumentNullException(nameof(gaugeInfluences))];
         BodyEffects = [.. bodyEffects ?? throw new ArgumentNullException(nameof(bodyEffects))];
 
         HashSet<string> gaugeIds = [with(StringComparer.OrdinalIgnoreCase)];
@@ -42,8 +42,11 @@ public sealed class MetabolismConfig
             EnsureGaugeExists(gaugeIds, rate.GaugeId, "Need");
 
         EnsureGaugeExists(gaugeIds, BodyTemperature.GaugeId, "Body temperature");
-        EnsureGaugeExists(gaugeIds, TemperatureEffects.ThirstGaugeId, "Temperature effects");
-        EnsureGaugeExists(gaugeIds, TemperatureEffects.HealthGaugeId, "Temperature effects");
+        foreach (GaugeInfluenceRule rule in GaugeInfluences)
+        {
+            EnsureGaugeExists(gaugeIds, rule.SourceGaugeId, "Gauge influence");
+            EnsureGaugeExists(gaugeIds, rule.TargetGaugeId, "Gauge influence");
+        }
 
         foreach (GaugeEffectRule rule in BodyEffects)
             EnsureGaugeExists(gaugeIds, rule.GaugeId, "Body effect");

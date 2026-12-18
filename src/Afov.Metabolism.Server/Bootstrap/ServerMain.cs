@@ -45,7 +45,7 @@ public sealed class ServerMain : BaseScript
         [
             new NeedsSystem(config.NeedRates),
             new BodyTemperatureSystem(config.BodyTemperature),
-            new TemperatureEffectsSystem(config.BodyTemperature.GaugeId, config.TemperatureEffects),
+            new GaugeInfluencesSystem(config.GaugeInfluences),
             new GaugeEffectsSystem(config.BodyEffects)
         ]);
 
