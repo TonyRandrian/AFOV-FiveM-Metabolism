@@ -61,6 +61,7 @@ public sealed class ServerMain : BaseScript
 
         ClientSubscriptions clientSubscriptions = new(characters);
         clientSubscriptions.Register(EventHandlers);
+        new ActivityEvents(characters).Register(EventHandlers);
 
         new GaugesDebugCommand(characters, Players).Register();
 
