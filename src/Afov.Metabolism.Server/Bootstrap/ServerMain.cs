@@ -49,7 +49,8 @@ public sealed class ServerMain : BaseScript
             new BodyTemperatureSystem(config.BodyTemperature),
             new GaugeInfluencesSystem(config.GaugeInfluences),
             new GaugeEffectsSystem(config.BodyEffects),
-            new GaugeAnimationsSystem(config.GaugeAnimations)
+            new GaugeAnimationsSystem(config.GaugeAnimations),
+            new GaugeRestrictionsSystem(config.GaugeRestrictions)
         ]);
 
         ActiveCharacters characters = new(new InMemoryCharacterRepository(), new CharacterFactory(config.Gauges));

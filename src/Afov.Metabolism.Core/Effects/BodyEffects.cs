@@ -12,6 +12,7 @@ public sealed class BodyEffects
     public float Flies { get; private set; }
     public string? WalkStyle { get; private set; }
     public BodyAnimation? Animation { get; private set; }
+    public ActionRestriction Restrictions { get; private set; }
 
 
     public void Reset()
@@ -22,6 +23,7 @@ public sealed class BodyEffects
         Flies = 0f;
         WalkStyle = null;
         Animation = null;
+        Restrictions = ActionRestriction.None;
     }
 
     public void SetAnimations(string? walkStyle, BodyAnimation? animation)
@@ -52,5 +54,10 @@ public sealed class BodyEffects
             default:
                 throw new ArgumentOutOfRangeException(nameof(effect), effect, "Unknown body effect");
         }
+    }
+
+    public void Restrict(ActionRestriction restrictions)
+    {
+        Restrictions |= restrictions;
     }
 }

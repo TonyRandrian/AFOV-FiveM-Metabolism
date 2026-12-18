@@ -18,6 +18,7 @@ public sealed class MetabolismConfig
     public IReadOnlyList<GaugeInfluenceRule> GaugeInfluences { get; }
     public IReadOnlyList<GaugeEffectRule> BodyEffects { get; }
     public IReadOnlyList<GaugeAnimationRule> GaugeAnimations { get; }
+    public IReadOnlyList<GaugeRestrictionRule> GaugeRestrictions { get; }
 
 
     public MetabolismConfig(
@@ -27,7 +28,8 @@ public sealed class MetabolismConfig
         BodyTemperatureSettings bodyTemperature,
         IEnumerable<GaugeInfluenceRule> gaugeInfluences,
         IEnumerable<GaugeEffectRule> bodyEffects,
-        IEnumerable<GaugeAnimationRule> gaugeAnimations)
+        IEnumerable<GaugeAnimationRule> gaugeAnimations,
+        IEnumerable<GaugeRestrictionRule> gaugeRestrictions)
     {
         Gauges = [.. gauges ?? throw new ArgumentNullException(nameof(gauges))];
         NeedRates = [.. needRates ?? throw new ArgumentNullException(nameof(needRates))];
@@ -36,6 +38,7 @@ public sealed class MetabolismConfig
         GaugeInfluences = [.. gaugeInfluences ?? throw new ArgumentNullException(nameof(gaugeInfluences))];
         BodyEffects = [.. bodyEffects ?? throw new ArgumentNullException(nameof(bodyEffects))];
         GaugeAnimations = [.. gaugeAnimations ?? throw new ArgumentNullException(nameof(gaugeAnimations))];
+        GaugeRestrictions = [.. gaugeRestrictions ?? throw new ArgumentNullException(nameof(gaugeRestrictions))];
 
         HashSet<string> gaugeIds = [with(StringComparer.OrdinalIgnoreCase)];
 
@@ -64,6 +67,9 @@ public sealed class MetabolismConfig
 
         foreach (ActivityGaugeRule rule in ActivityGauges)
             EnsureGaugeExists(gaugeIds, rule.GaugeId, "Activity gauge");
+
+        foreach (GaugeRestrictionRule rule in GaugeRestrictions)
+            EnsureGaugeExists(gaugeIds, rule.GaugeId, "Gauge restriction");
     }
 
     private static void EnsureGaugeExists(HashSet<string> gaugeIds, string gaugeId, string owner)

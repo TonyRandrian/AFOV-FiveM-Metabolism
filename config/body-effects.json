@@ -54,5 +54,12 @@
     "start": 30.0,
     "full": 0.0,
     "strength": 1.0
+  },
+  {
+    "gaugeId": "Stamina",
+    "effect": "Slowdown",
+    "start": 30.0,
+    "full": 0.0,
+    "strength": 0.25
   }
 ]

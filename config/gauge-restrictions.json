@@ -1,0 +1,7 @@
+[
+  {
+    "gaugeId": "Stamina",
+    "minState": "Depleted",
+    "restrictions": "NoSprint, NoJump"
+  }
+]

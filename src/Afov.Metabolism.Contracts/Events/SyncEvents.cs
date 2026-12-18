@@ -7,4 +7,5 @@ public static class SyncEvents
     public const string EffectsUpdated = "metabolism:sync:effectsUpdated";
     public const string AnimationsUpdated = "metabolism:sync:animationsUpdated";
     public const string ActivityChanged = "metabolism:sync:activityChanged";
+    public const string RestrictionsUpdated = "metabolism:sync:restrictionsUpdated";
 }

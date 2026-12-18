@@ -20,6 +20,8 @@ internal sealed class EffectsPublisher
     private bool _hasPublishedAnimations;
     private string? _lastWalkStyle;
     private BodyAnimation? _lastAnimation;
+    private bool _hasPublishedRestrictions;
+    private ActionRestriction _lastRestrictions;
 
 
     public EffectsPublisher(Player player)
@@ -31,6 +33,7 @@ internal sealed class EffectsPublisher
     {
         PublishIntensities(effects);
         PublishAnimations(effects);
+        PublishRestrictions(effects);
     }
 
     private void PublishIntensities(BodyEffects effects)
@@ -73,6 +76,25 @@ internal sealed class EffectsPublisher
             effects.Animation?.Dictionary ?? string.Empty,
             effects.Animation?.Clip ?? string.Empty,
             effects.Animation?.IntervalSeconds ?? 0f);
+    }
+
+    private void PublishRestrictions(BodyEffects effects)
+    {
+        if (_hasPublishedRestrictions && effects.Restrictions == _lastRestrictions)
+            return;
+
+        _hasPublishedRestrictions = true;
+        _lastRestrictions = effects.Restrictions;
+
+        _player.TriggerEvent(
+            SyncEvents.RestrictionsUpdated,
+            IsRestricted(effects, ActionRestriction.NoSprint),
+            IsRestricted(effects, ActionRestriction.NoJump));
+    }
+
+    private static bool IsRestricted(BodyEffects effects, ActionRestriction restriction)
+    {
+        return (effects.Restrictions & restriction) != 0;
     }
 
     private static float Round(float value)

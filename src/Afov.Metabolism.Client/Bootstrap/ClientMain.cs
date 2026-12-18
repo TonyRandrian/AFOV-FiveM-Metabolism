@@ -18,11 +18,12 @@ public sealed class ClientMain : BaseScript
         ScreenBlurActuator screenBlur = new();
         MovementSpeedActuator movementSpeed = new();
         FlyActuator flies = new();
+        ControlRestrictionActuator controls = new();
         WalkStyleActuator walkStyle = new();
         PeriodicAnimationActuator animation = new();
         ActivitySensor activity = new();
 
-        new EffectsListener(shiver, screenBlur, movementSpeed, flies).Start(EventHandlers);
+        new EffectsListener(shiver, screenBlur, movementSpeed, flies, controls).Start(EventHandlers);
         new AnimationsListener(walkStyle, animation).Start(EventHandlers);
 
         Tick += shiver.OnTickAsync;
@@ -32,6 +33,7 @@ public sealed class ClientMain : BaseScript
         Tick += walkStyle.OnTickAsync;
         Tick += animation.OnTickAsync;
         Tick += activity.OnTickAsync;
+        Tick += controls.OnTickAsync;
 
         Debug.WriteLine("[Metabolism] Client started");
     }
