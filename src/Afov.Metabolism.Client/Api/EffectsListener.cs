@@ -12,28 +12,32 @@ internal sealed class EffectsListener
     private readonly ShiverActuator _shiver;
     private readonly ScreenBlurActuator _screenBlur;
     private readonly MovementSpeedActuator _movementSpeed;
+    private readonly FlyActuator _flies;
 
 
     public EffectsListener(
         ShiverActuator shiver,
         ScreenBlurActuator screenBlur,
-        MovementSpeedActuator movementSpeed)
+        MovementSpeedActuator movementSpeed,
+        FlyActuator flies)
     {
         _shiver = shiver ?? throw new ArgumentNullException(nameof(shiver));
         _screenBlur = screenBlur ?? throw new ArgumentNullException(nameof(screenBlur));
         _movementSpeed = movementSpeed ?? throw new ArgumentNullException(nameof(movementSpeed));
+        _flies = flies ?? throw new ArgumentNullException(nameof(flies));
     }
 
     public void Start(EventHandlerDictionary eventHandlers)
     {
-        eventHandlers[SyncEvents.EffectsUpdated] += new Action<float, float, float>
+        eventHandlers[SyncEvents.EffectsUpdated] += new Action<float, float, float, float>
             (OnEffectsUpdated);
     }
 
-    private void OnEffectsUpdated(float shiver, float blur, float speedMultiplier)
+    private void OnEffectsUpdated(float shiver, float blur, float speedMultiplier, float flies)
     {
         _shiver.SetIntensity(shiver);
         _screenBlur.SetIntensity(blur);
         _movementSpeed.SetMultiplier(speedMultiplier);
+        _flies.SetIntensity(flies);
     }
 }

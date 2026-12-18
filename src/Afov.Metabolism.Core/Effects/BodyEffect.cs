@@ -5,4 +5,5 @@ public enum BodyEffect
     Shiver,
     Blur,
     Slowdown,
+    Flies,
 }

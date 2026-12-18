@@ -16,6 +16,7 @@ internal sealed class EffectsPublisher
     private float _lastShiver;
     private float _lastBlur;
     private float _lastSpeedMultiplier;
+    private float _lastFlies;
 
 
     public EffectsPublisher(Player player)
@@ -28,19 +29,22 @@ internal sealed class EffectsPublisher
         float shiver = Round(effects.Shiver);
         float blur = Round(effects.Blur);
         float speedMultiplier = Round(effects.SpeedMultiplier);
+        float flies = Round(effects.Flies);
 
         if (_hasPublished 
             && shiver == _lastShiver 
             && blur == _lastBlur 
-            && speedMultiplier == _lastSpeedMultiplier)
+            && speedMultiplier == _lastSpeedMultiplier
+            && flies == _lastFlies)
             return;
 
         _hasPublished = true;
         _lastShiver = shiver;
         _lastBlur = blur;
         _lastSpeedMultiplier = speedMultiplier;
+        _lastFlies = flies;
 
-        _player.TriggerEvent(SyncEvents.EffectsUpdated, shiver, blur, speedMultiplier);
+        _player.TriggerEvent(SyncEvents.EffectsUpdated, shiver, blur, speedMultiplier, flies);
     }
 
     private static float Round(float value)

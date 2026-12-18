@@ -9,6 +9,7 @@ public sealed class BodyEffects
     public float Shiver { get; set; }
     public float Blur { get; private set; }
     public float SpeedMultiplier { get; private set; } = 1f;
+    public float Flies { get; private set; }
 
 
     public void Reset()
@@ -16,6 +17,7 @@ public sealed class BodyEffects
         Shiver = 0f;
         Blur = 0f;
         SpeedMultiplier = 1;
+        Flies = 0f;
     }
 
     public void Apply(BodyEffect effect, float intensity)
@@ -33,6 +35,9 @@ public sealed class BodyEffects
                 break;
             case BodyEffect.Slowdown:
                 SpeedMultiplier *= 1f - value;
+                break;
+            case BodyEffect.Flies:
+                Flies = Math.Max(Flies, value);
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(effect), effect, "Unknown body effect");

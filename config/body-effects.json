@@ -19,5 +19,40 @@
     "start": 38.0,
     "full": 39.5,
     "strength": 0.6
+  },
+  {
+    "gaugeId": "Hunger",
+    "effect": "Slowdown",
+    "start": 100.0,
+    "full": 0.0,
+    "strength": 0.3
+  },
+  {
+    "gaugeId": "Thirst",
+    "effect": "Slowdown",
+    "start": 100.0,
+    "full": 0.0,
+    "strength": 0.3
+  },
+  {
+    "gaugeId": "Sleep",
+    "effect": "Slowdown",
+    "start": 100.0,
+    "full": 0.0,
+    "strength": 0.4
+  },
+  {
+    "gaugeId": "Sleep",
+    "effect": "Blur",
+    "start": 20.0,
+    "full": 0.0,
+    "strength": 0.9
+  },
+  {
+    "gaugeId": "Hygiene",
+    "effect": "Flies",
+    "start": 30.0,
+    "full": 0.0,
+    "strength": 1.0
   }
 ]

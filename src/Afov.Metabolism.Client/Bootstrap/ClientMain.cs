@@ -16,11 +16,13 @@ public sealed class ClientMain : BaseScript
         ShiverActuator shiver = new();
         ScreenBlurActuator screenBlur = new();
         MovementSpeedActuator movementSpeed = new();
-        new EffectsListener(shiver, screenBlur, movementSpeed).Start(EventHandlers);
+        FlyActuator flies = new();
+        new EffectsListener(shiver, screenBlur, movementSpeed, flies).Start(EventHandlers);
 
         Tick += shiver.OnTickAsync;
         Tick += screenBlur.OnTickAsync;
         Tick += movementSpeed.OnTickAsync;
+        Tick += flies.OnTickAsync;
 
         Debug.WriteLine("[Metabolism] Client started");
     }
