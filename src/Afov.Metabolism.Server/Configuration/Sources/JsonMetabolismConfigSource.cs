@@ -18,6 +18,7 @@ public sealed class JsonMetabolismConfigSource : IMetabolismConfigSource
     private const string BodyTemperatureFile = "config/body-temperature.json";
     private const string BodyEffectsFile = "config/body-effects.json";
     private const string GaugeInfluencesFile = "config/gauge-influences.json";
+    private const string GaugeAnimationsFile = "config/gauge-animations.json";
 
 
     private static readonly JsonSerializerSettings Settings = new()
@@ -45,8 +46,10 @@ public sealed class JsonMetabolismConfigSource : IMetabolismConfigSource
             (GaugeInfluencesFile, entry => entry.ToRule());
         List<GaugeEffectRule> bodyEffects = ReadEntries<GaugeEffectRuleJson, GaugeEffectRule>
             (BodyEffectsFile, entry => entry.ToRule());
+        List<GaugeAnimationRule> gaugeAnimations = ReadEntries<GaugeAnimationRuleJson, GaugeAnimationRule>
+            (GaugeAnimationsFile, entry => entry.ToRule());
 
-        return new MetabolismConfig(gauges, needRates, bodyTemperature, gaugeInfluences, bodyEffects);
+        return new MetabolismConfig(gauges, needRates, bodyTemperature, gaugeInfluences, bodyEffects, gaugeAnimations);
     }
 
     private TResult ReadObject<TJson, TResult>(string path, Func<TJson, TResult> convert)

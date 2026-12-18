@@ -12,11 +12,14 @@ internal sealed class EffectsPublisher
     private const int Decimals = 2;
 
     private readonly Player _player;
-    private bool _hasPublished;
+    private bool _hasPublishedIntensities;
     private float _lastShiver;
     private float _lastBlur;
     private float _lastSpeedMultiplier;
     private float _lastFlies;
+    private bool _hasPublishedAnimations;
+    private string? _lastWalkStyle;
+    private BodyAnimation? _lastAnimation;
 
 
     public EffectsPublisher(Player player)
@@ -26,25 +29,50 @@ internal sealed class EffectsPublisher
 
     public void Publish(BodyEffects effects)
     {
+        PublishIntensities(effects);
+        PublishAnimations(effects);
+    }
+
+    private void PublishIntensities(BodyEffects effects)
+    {
         float shiver = Round(effects.Shiver);
         float blur = Round(effects.Blur);
         float speedMultiplier = Round(effects.SpeedMultiplier);
         float flies = Round(effects.Flies);
 
-        if (_hasPublished 
-            && shiver == _lastShiver 
-            && blur == _lastBlur 
+        if (_hasPublishedIntensities
+            && shiver == _lastShiver
+            && blur == _lastBlur
             && speedMultiplier == _lastSpeedMultiplier
             && flies == _lastFlies)
             return;
 
-        _hasPublished = true;
+        _hasPublishedIntensities = true;
         _lastShiver = shiver;
         _lastBlur = blur;
         _lastSpeedMultiplier = speedMultiplier;
         _lastFlies = flies;
 
         _player.TriggerEvent(SyncEvents.EffectsUpdated, shiver, blur, speedMultiplier, flies);
+    }
+
+    private void PublishAnimations(BodyEffects effects)
+    {
+        if (_hasPublishedAnimations
+            && effects.WalkStyle == _lastWalkStyle
+            && effects.Animation == _lastAnimation)
+            return;
+
+        _hasPublishedAnimations = true;
+        _lastWalkStyle = effects.WalkStyle;
+        _lastAnimation = effects.Animation;
+
+        _player.TriggerEvent(
+            SyncEvents.AnimationsUpdated,
+            effects.WalkStyle ?? string.Empty,
+            effects.Animation?.Dictionary ?? string.Empty,
+            effects.Animation?.Clip ?? string.Empty,
+            effects.Animation?.IntervalSeconds ?? 0f);
     }
 
     private static float Round(float value)

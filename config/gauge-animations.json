@@ -1,0 +1,23 @@
+[
+  {
+    "gaugeId": "Hunger",
+    "minState": "Critical",
+    "walkStyle": "move_m@depressed@a",
+    "priority": 45
+  },
+  {
+    "gaugeId": "Thirst",
+    "minState": "Critical",
+    "walkStyle": "move_m@depressed@a",
+    "priority": 45
+  },
+  {
+    "gaugeId": "Bladder",
+    "minState": "Critical",
+    "walkStyle": "move_m@quick",
+    "animationDictionary": "misscarsteal4@toilet",
+    "animationClip": "desperate_toilet_base_idle",
+    "intervalSeconds": 30,
+    "priority": 40
+  }
+]

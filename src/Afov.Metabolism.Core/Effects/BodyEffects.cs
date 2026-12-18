@@ -10,6 +10,8 @@ public sealed class BodyEffects
     public float Blur { get; private set; }
     public float SpeedMultiplier { get; private set; } = 1f;
     public float Flies { get; private set; }
+    public string? WalkStyle { get; private set; }
+    public BodyAnimation? Animation { get; private set; }
 
 
     public void Reset()
@@ -18,6 +20,14 @@ public sealed class BodyEffects
         Blur = 0f;
         SpeedMultiplier = 1;
         Flies = 0f;
+        WalkStyle = null;
+        Animation = null;
+    }
+
+    public void SetAnimations(string? walkStyle, BodyAnimation? animation)
+    {
+        WalkStyle = walkStyle;
+        Animation = animation;
     }
 
     public void Apply(BodyEffect effect, float intensity)

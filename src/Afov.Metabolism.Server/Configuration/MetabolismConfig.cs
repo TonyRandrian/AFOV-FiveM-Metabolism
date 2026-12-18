@@ -15,6 +15,7 @@ public sealed class MetabolismConfig
     public BodyTemperatureSettings BodyTemperature { get; }
     public IReadOnlyList<GaugeInfluenceRule> GaugeInfluences { get; }
     public IReadOnlyList<GaugeEffectRule> BodyEffects { get; }
+    public IReadOnlyList<GaugeAnimationRule> GaugeAnimations { get; }
 
 
     public MetabolismConfig(
@@ -22,13 +23,15 @@ public sealed class MetabolismConfig
         IEnumerable<NeedDrainRate> needRates,
         BodyTemperatureSettings bodyTemperature,
         IEnumerable<GaugeInfluenceRule> gaugeInfluences,
-        IEnumerable<GaugeEffectRule> bodyEffects)
+        IEnumerable<GaugeEffectRule> bodyEffects,
+        IEnumerable<GaugeAnimationRule> gaugeAnimations)
     {
         Gauges = [.. gauges ?? throw new ArgumentNullException(nameof(gauges))];
         NeedRates = [.. needRates ?? throw new ArgumentNullException(nameof(needRates))];
         BodyTemperature = bodyTemperature ?? throw new ArgumentNullException(nameof(bodyTemperature));
         GaugeInfluences = [.. gaugeInfluences ?? throw new ArgumentNullException(nameof(gaugeInfluences))];
         BodyEffects = [.. bodyEffects ?? throw new ArgumentNullException(nameof(bodyEffects))];
+        GaugeAnimations = [.. gaugeAnimations ?? throw new ArgumentNullException(nameof(gaugeAnimations))];
 
         HashSet<string> gaugeIds = [with(StringComparer.OrdinalIgnoreCase)];
 
@@ -42,6 +45,7 @@ public sealed class MetabolismConfig
             EnsureGaugeExists(gaugeIds, rate.GaugeId, "Need");
 
         EnsureGaugeExists(gaugeIds, BodyTemperature.GaugeId, "Body temperature");
+
         foreach (GaugeInfluenceRule rule in GaugeInfluences)
         {
             EnsureGaugeExists(gaugeIds, rule.SourceGaugeId, "Gauge influence");
@@ -50,6 +54,9 @@ public sealed class MetabolismConfig
 
         foreach (GaugeEffectRule rule in BodyEffects)
             EnsureGaugeExists(gaugeIds, rule.GaugeId, "Body effect");
+
+        foreach (GaugeAnimationRule rule in GaugeAnimations)
+            EnsureGaugeExists(gaugeIds, rule.GaugeId, "Gauge animation");
     }
 
     private static void EnsureGaugeExists(HashSet<string> gaugeIds, string gaugeId, string owner)
