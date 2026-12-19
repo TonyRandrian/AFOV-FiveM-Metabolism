@@ -19,6 +19,8 @@ internal sealed class DamageSensor
     private const int WeaponHashIndex = 6;
     private const int NativeHealth = 10000;
     private const int IntervalMilliseconds = 500;
+    private int _ped;
+    private int _lastHealth;
 
 
     public void Register(EventHandlerDictionary eventHandlers)
@@ -38,8 +40,7 @@ internal sealed class DamageSensor
         if (GetEntityMaxHealth(ped) != NativeHealth)
             SetEntityMaxHealth(ped, NativeHealth);
 
-        if (GetEntityHealth(ped) != NativeHealth)
-            SetEntityHealth(ped, NativeHealth);
+        Refill(ped);
     }
 
     private void OnGameEvent(string name, List<object> args)
@@ -52,8 +53,8 @@ internal sealed class DamageSensor
         if (Convert.ToInt32(args[VictimIndex]) != ped || IsEntityDead(ped))
             return;
 
-        float damage = NativeHealth - GetEntityHealth(ped);
-        SetEntityHealth(ped, NativeHealth);
+        float damage = ped == _ped ? _lastHealth - GetEntityHealth(ped) : 0f;
+        Refill(ped);
 
         if (damage <= 0f)
             return;
@@ -63,5 +64,12 @@ internal sealed class DamageSensor
         string source = DamageSourceClassifier.Classify(attacker, weaponHash);
 
         BaseScript.TriggerServerEvent(SyncEvents.PlayerDamaged, damage, source);
+    }
+
+    private void Refill(int ped)
+    {
+        SetEntityHealth(ped, GetEntityMaxHealth(ped));
+        _ped = ped;
+        _lastHealth = GetEntityHealth(ped);
     }
 }
