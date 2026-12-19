@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 
 using Afov.Metabolism.Contracts.Events;
@@ -92,7 +93,7 @@ internal sealed class EffectsPublisher
         _player.TriggerEvent(SyncEvents.RestrictionsUpdated, NamesOf(effects.Restrictions));
     }
 
-    private static string[] NamesOf(ActionRestriction restrictions)
+    private static List<string> NamesOf(ActionRestriction restrictions)
     {
         return [.. AllRestrictions
             .Where(restriction => (restrictions & restriction) != 0)
