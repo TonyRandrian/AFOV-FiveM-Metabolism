@@ -3,5 +3,60 @@
     "gaugeId": "Stamina",
     "minState": "Depleted",
     "restrictions": "NoSprint, NoJump"
+  },
+  {
+    "gaugeId": "LeftLeg",
+    "minState": "Critical",
+    "restrictions": "NoSprint"
+  },
+  {
+    "gaugeId": "LeftLeg",
+    "minState": "Depleted",
+    "restrictions": "NoJump, NoWalk"
+  },
+  {
+    "gaugeId": "RightLeg",
+    "minState": "Critical",
+    "restrictions": "NoSprint"
+  },
+  {
+    "gaugeId": "RightLeg",
+    "minState": "Depleted",
+    "restrictions": "NoJump, NoWalk"
+  },
+  {
+    "gaugeId": "Torso",
+    "minState": "Critical",
+    "restrictions": "NoSprint"
+  },
+  {
+    "gaugeId": "Torso",
+    "minState": "Depleted",
+    "restrictions": "NoJump"
+  },
+  {
+    "gaugeId": "LeftArm",
+    "minState": "Critical",
+    "restrictions": "NoAim"
+  },
+  {
+    "gaugeId": "LeftArm",
+    "minState": "Depleted",
+    "restrictions": "NoFire, NoMelee"
+  },
+  {
+    "gaugeId": "RightArm",
+    "minState": "Critical",
+    "restrictions": "NoAim"
+  },
+  {
+    "gaugeId": "RightArm",
+    "minState": "Depleted",
+    "restrictions": "NoFire, NoMelee"
+  },
+  {
+    "gaugeId": "Head",
+    "minState": "Depleted",
+    "restrictions": "NoAim"
   }
 ]

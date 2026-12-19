@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 
 using Afov.Metabolism.Client.Actuators;
 using Afov.Metabolism.Contracts.Events;
@@ -34,7 +36,7 @@ internal sealed class EffectsListener
     {
         eventHandlers[SyncEvents.EffectsUpdated] += new Action<float, float, float, float>
             (OnEffectsUpdated);
-        eventHandlers[SyncEvents.RestrictionsUpdated] += new Action<bool, bool>(OnRestrictionsUpdated);
+        eventHandlers[SyncEvents.RestrictionsUpdated] += new Action<List<object>>(OnRestrictionsUpdated);
     }
 
     private void OnEffectsUpdated(float shiver, float blur, float speedMultiplier, float flies)
@@ -45,8 +47,8 @@ internal sealed class EffectsListener
         _flies.SetIntensity(flies);
     }
 
-    private void OnRestrictionsUpdated(bool noSprint, bool noJump)
+    private void OnRestrictionsUpdated(List<object> restrictions)
     {
-        _controls.SetRestrictions(noSprint, noJump);
+        _controls.SetRestrictions(restrictions.Select(restriction => restriction?.ToString() ?? string.Empty));
     }
 }

@@ -61,5 +61,33 @@
     "start": 30.0,
     "full": 0.0,
     "strength": 0.25
+  },
+  {
+    "gaugeId": "LeftLeg",
+    "effect": "Slowdown",
+    "start": 60.0,
+    "full": 0.0,
+    "strength": 0.3
+  },
+  {
+    "gaugeId": "RightLeg",
+    "effect": "Slowdown",
+    "start": 60.0,
+    "full": 0.0,
+    "strength": 0.3
+  },
+  {
+    "gaugeId": "Torso",
+    "effect": "Slowdown",
+    "start": 60.0,
+    "full": 0.0,
+    "strength": 0.2
+  },
+  {
+    "gaugeId": "Head",
+    "effect": "Blur",
+    "start": 60.0,
+    "full": 0.0,
+    "strength": 0.7
   }
 ]

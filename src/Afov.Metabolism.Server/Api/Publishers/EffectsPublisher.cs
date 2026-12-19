@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 
 using Afov.Metabolism.Contracts.Events;
 using Afov.Metabolism.Core.Effects;
@@ -10,6 +11,8 @@ namespace Afov.Metabolism.Server.Api.Publishers;
 internal sealed class EffectsPublisher
 {
     private const int Decimals = 2;
+    private static readonly ActionRestriction[] AllRestrictions =
+        [.. Enum.GetValues(typeof(ActionRestriction)).Cast<ActionRestriction>().Where(restriction => restriction != ActionRestriction.None)];
 
     private readonly Player _player;
     private bool _hasPublishedIntensities;
@@ -86,15 +89,14 @@ internal sealed class EffectsPublisher
         _hasPublishedRestrictions = true;
         _lastRestrictions = effects.Restrictions;
 
-        _player.TriggerEvent(
-            SyncEvents.RestrictionsUpdated,
-            IsRestricted(effects, ActionRestriction.NoSprint),
-            IsRestricted(effects, ActionRestriction.NoJump));
+        _player.TriggerEvent(SyncEvents.RestrictionsUpdated, NamesOf(effects.Restrictions));
     }
 
-    private static bool IsRestricted(BodyEffects effects, ActionRestriction restriction)
+    private static string[] NamesOf(ActionRestriction restrictions)
     {
-        return (effects.Restrictions & restriction) != 0;
+        return [.. AllRestrictions
+            .Where(restriction => (restrictions & restriction) != 0)
+            .Select(restriction => restriction.ToString())];
     }
 
     private static float Round(float value)
