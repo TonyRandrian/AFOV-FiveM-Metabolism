@@ -1,0 +1,38 @@
+[
+  {
+    "source": "Firearm",
+    "multiplier": 1.0
+  },
+  {
+    "source": "Melee",
+    "multiplier": 1.0
+  },
+  {
+    "source": "Unarmed",
+    "multiplier": 0.5
+  },
+  {
+    "source": "Vehicle",
+    "multiplier": 1.0
+  },
+  {
+    "source": "Fall",
+    "multiplier": 1.0
+  },
+  {
+    "source": "Explosion",
+    "multiplier": 1.0
+  },
+  {
+    "source": "Fire",
+    "multiplier": 1.0
+  },
+  {
+    "source": "Environment",
+    "multiplier": 1.0
+  },
+  {
+    "source": "Other",
+    "multiplier": 1.0
+  }
+]

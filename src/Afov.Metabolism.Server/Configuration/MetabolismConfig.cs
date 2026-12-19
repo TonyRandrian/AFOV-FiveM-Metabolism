@@ -1,11 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
 
+using Afov.Metabolism.Core.Damage;
 using Afov.Metabolism.Core.Effects;
 using Afov.Metabolism.Core.Environment;
 using Afov.Metabolism.Core.Exertion;
 using Afov.Metabolism.Core.Needs;
 using Afov.Metabolism.Core.Vitals;
+
+using KnownDamageSources = Afov.Metabolism.Contracts.Enums.DamageSources;
 
 namespace Afov.Metabolism.Server.Configuration;
 
@@ -19,6 +22,7 @@ public sealed class MetabolismConfig
     public IReadOnlyList<GaugeEffectRule> BodyEffects { get; }
     public IReadOnlyList<GaugeAnimationRule> GaugeAnimations { get; }
     public IReadOnlyList<GaugeRestrictionRule> GaugeRestrictions { get; }
+    public IReadOnlyList<DamageSourceRule> DamageSources { get; }
     public const string HealthGaugeId = "Health";
 
 
@@ -30,7 +34,8 @@ public sealed class MetabolismConfig
         IEnumerable<GaugeInfluenceRule> gaugeInfluences,
         IEnumerable<GaugeEffectRule> bodyEffects,
         IEnumerable<GaugeAnimationRule> gaugeAnimations,
-        IEnumerable<GaugeRestrictionRule> gaugeRestrictions)
+        IEnumerable<GaugeRestrictionRule> gaugeRestrictions,
+        IEnumerable<DamageSourceRule> damageSources)
     {
         Gauges = [.. gauges ?? throw new ArgumentNullException(nameof(gauges))];
         NeedRates = [.. needRates ?? throw new ArgumentNullException(nameof(needRates))];
@@ -40,6 +45,7 @@ public sealed class MetabolismConfig
         BodyEffects = [.. bodyEffects ?? throw new ArgumentNullException(nameof(bodyEffects))];
         GaugeAnimations = [.. gaugeAnimations ?? throw new ArgumentNullException(nameof(gaugeAnimations))];
         GaugeRestrictions = [.. gaugeRestrictions ?? throw new ArgumentNullException(nameof(gaugeRestrictions))];
+        DamageSources = [.. damageSources ?? throw new ArgumentNullException(nameof(damageSources))];
 
         HashSet<string> gaugeIds = [with(StringComparer.OrdinalIgnoreCase)];
 
@@ -73,11 +79,20 @@ public sealed class MetabolismConfig
 
         foreach (GaugeRestrictionRule rule in GaugeRestrictions)
             EnsureGaugeExists(gaugeIds, rule.GaugeId, "Gauge restriction");
+
+        foreach (DamageSourceRule rule in DamageSources)
+            EnsureKnownDamageSource(rule.Source);
     }
 
     private static void EnsureGaugeExists(HashSet<string> gaugeIds, string gaugeId, string owner)
     {
         if (!gaugeIds.Contains(gaugeId))
             throw new InvalidOperationException($"{owner} refers to gauge '{gaugeId}' that does not exist");
+    }
+
+    private static void EnsureKnownDamageSource(string source)
+    {
+        if (Array.IndexOf(KnownDamageSources.All, source) < 0)
+            throw new InvalidOperationException($"Damage source '{source}' is unknown, expected one of: {string.Join(", ", KnownDamageSources.All)}");
     }
 }
