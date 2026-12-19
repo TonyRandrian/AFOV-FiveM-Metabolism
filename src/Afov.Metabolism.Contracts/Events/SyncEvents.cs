@@ -8,4 +8,7 @@ public static class SyncEvents
     public const string AnimationsUpdated = "metabolism:sync:animationsUpdated";
     public const string ActivityChanged = "metabolism:sync:activityChanged";
     public const string RestrictionsUpdated = "metabolism:sync:restrictionsUpdated";
+    public const string CharacterDied = "metabolism:sync:characterDied"; /// server to client
+    public const string PlayerDied = "metabolism:sync:playerDied"; /// client to server
+    public const string PlayerRespawned = "metabolism:sync:playerRespawned";
 }

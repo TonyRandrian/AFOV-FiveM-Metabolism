@@ -5,5 +5,6 @@ public enum SimulationPhase
     Modifiers = 0,
     Variation = 1,
     Consequences = 2,
-    Effects = 3,
+    Death = 3,
+    Effects = 4,
 }

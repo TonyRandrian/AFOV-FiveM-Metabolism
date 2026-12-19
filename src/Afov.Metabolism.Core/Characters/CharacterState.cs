@@ -9,10 +9,25 @@ public sealed class CharacterState
     public GaugeSet Gauges { get; }
     public BodyEffects Effects { get; } = new();
     public ActivityState Activity { get; } = new();
+    public bool IsDead { get; private set; }
 
 
     public CharacterState(GaugeSet gauges)
     {
         Gauges = Guard.NotNull(gauges, nameof(gauges));
+    }
+
+    public void Die()
+    {
+        IsDead = true;
+    }
+
+    public void Revive()
+    {
+        foreach (Gauge gauge in Gauges.All)
+            gauge.Reset();
+
+        Activity.Set(PlayerActivity.None);
+        IsDead = false;
     }
 }

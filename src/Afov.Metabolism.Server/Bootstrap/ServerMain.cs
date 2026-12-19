@@ -4,6 +4,7 @@ using Afov.Metabolism.Core.Characters;
 using Afov.Metabolism.Core.Effects;
 using Afov.Metabolism.Core.Environment;
 using Afov.Metabolism.Core.Exertion;
+using Afov.Metabolism.Core.Health;
 using Afov.Metabolism.Core.Needs;
 using Afov.Metabolism.Core.Simulation;
 using Afov.Metabolism.Server.Api.Commands;
@@ -48,6 +49,7 @@ public sealed class ServerMain : BaseScript
             new ActivityGaugesSystem(config.ActivityGauges),
             new BodyTemperatureSystem(config.BodyTemperature),
             new GaugeInfluencesSystem(config.GaugeInfluences),
+            new DeathSystem(MetabolismConfig.HealthGaugeId),
             new GaugeEffectsSystem(config.BodyEffects),
             new GaugeAnimationsSystem(config.GaugeAnimations),
             new GaugeRestrictionsSystem(config.GaugeRestrictions)
@@ -63,7 +65,7 @@ public sealed class ServerMain : BaseScript
         ClientSubscriptions clientSubscriptions = new(characters);
         clientSubscriptions.Register(EventHandlers);
         new ActivityEvents(characters).Register(EventHandlers);
-
+        new LifeEvents(characters, MetabolismConfig.HealthGaugeId).Register(EventHandlers);
         new GaugesDebugCommand(characters, Players).Register();
 
         Tick += new SimulationTicker(runner, new WeatherAmbientTemperature(GlobalState), clientSubscriptions).OnTickAsync;

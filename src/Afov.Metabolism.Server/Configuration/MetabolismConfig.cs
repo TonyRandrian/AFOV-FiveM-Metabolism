@@ -19,6 +19,7 @@ public sealed class MetabolismConfig
     public IReadOnlyList<GaugeEffectRule> BodyEffects { get; }
     public IReadOnlyList<GaugeAnimationRule> GaugeAnimations { get; }
     public IReadOnlyList<GaugeRestrictionRule> GaugeRestrictions { get; }
+    public const string HealthGaugeId = "Health";
 
 
     public MetabolismConfig(
@@ -47,6 +48,8 @@ public sealed class MetabolismConfig
             if (!gaugeIds.Add(gauge.Id))
                 throw new InvalidOperationException($"Gauge '{gauge.Id}' is defined twice");
         }
+
+        EnsureGaugeExists(gaugeIds, HealthGaugeId, "Death");
 
         foreach (NeedDrainRate rate in NeedRates)
             EnsureGaugeExists(gaugeIds, rate.GaugeId, "Need");

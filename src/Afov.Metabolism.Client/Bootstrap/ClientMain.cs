@@ -22,9 +22,12 @@ public sealed class ClientMain : BaseScript
         WalkStyleActuator walkStyle = new();
         PeriodicAnimationActuator animation = new();
         ActivitySensor activity = new();
+        DeathActuator death = new();
+        LifeSensor life = new();
 
         new EffectsListener(shiver, screenBlur, movementSpeed, flies, controls).Start(EventHandlers);
         new AnimationsListener(walkStyle, animation).Start(EventHandlers);
+        new LifeListener(death).Start(EventHandlers);
 
         Tick += shiver.OnTickAsync;
         Tick += screenBlur.OnTickAsync;
@@ -34,6 +37,8 @@ public sealed class ClientMain : BaseScript
         Tick += animation.OnTickAsync;
         Tick += activity.OnTickAsync;
         Tick += controls.OnTickAsync;
+        Tick += death.OnTickAsync;
+        Tick += life.OnTickAsync;
 
         Debug.WriteLine("[Metabolism] Client started");
     }

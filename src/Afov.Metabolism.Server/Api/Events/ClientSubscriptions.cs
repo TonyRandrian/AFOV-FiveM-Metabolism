@@ -15,6 +15,7 @@ internal sealed class ClientSubscriptions
     private readonly ActiveCharacters _characters;
     private readonly Dictionary<string, GaugesPublisher> _gauges = [with(StringComparer.Ordinal)];
     private readonly Dictionary<string, EffectsPublisher> _effects = [with(StringComparer.Ordinal)];
+    private readonly Dictionary<string, LifePublisher> _life = [with(StringComparer.Ordinal)];
 
 
     public ClientSubscriptions(ActiveCharacters characters)
@@ -40,6 +41,7 @@ internal sealed class ClientSubscriptions
 
         _gauges[characterId] = new GaugesPublisher(player);
         _effects[characterId] = new EffectsPublisher(player);
+        _life[characterId] = new LifePublisher(player);
         Publish(characterId);
     }
 
@@ -49,6 +51,7 @@ internal sealed class ClientSubscriptions
 
         _gauges.Remove(characterId);
         _effects.Remove(characterId);
+        _life.Remove(characterId);
     }
 
     private void Publish(string characterId)
@@ -60,5 +63,6 @@ internal sealed class ClientSubscriptions
 
         _gauges[characterId].Publish(character.Gauges);
         _effects[characterId].Publish(character.Effects);
+        _life[characterId].Publish(character);
     }
 }

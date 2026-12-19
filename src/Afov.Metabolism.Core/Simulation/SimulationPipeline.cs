@@ -29,6 +29,11 @@ public sealed class SimulationPipeline
         state.Effects.Reset();
 
         for (int i = 0; i < _systems.Length; i++)
+        {
+            if (state.IsDead)
+                return;
+
             _systems[i].Update(state, context);
+        }
     }
 }
