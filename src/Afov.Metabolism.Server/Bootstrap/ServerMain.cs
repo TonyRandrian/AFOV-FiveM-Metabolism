@@ -67,7 +67,8 @@ public sealed class ServerMain : BaseScript
         clientSubscriptions.Register(EventHandlers);
         new ActivityEvents(characters).Register(EventHandlers);
         new LifeEvents(characters, MetabolismConfig.HealthGaugeId).Register(EventHandlers);
-        new DamageEvents(characters, new DamageApplier(config.DamageSources, MetabolismConfig.HealthGaugeId)).Register(EventHandlers);
+        DamageApplier damage = new(config.DamageSources, new BodyZoneMap(config.BodyZones), MetabolismConfig.HealthGaugeId);
+        new DamageEvents(characters, damage).Register(EventHandlers);
         new GaugesDebugCommand(characters, Players).Register();
 
         Tick += new SimulationTicker(runner, new WeatherAmbientTemperature(GlobalState), clientSubscriptions).OnTickAsync;

@@ -23,16 +23,16 @@ internal sealed class DamageEvents
 
     public void Register(EventHandlerDictionary eventHandlers)
     {
-        eventHandlers[SyncEvents.PlayerDamaged] += new Action<Player, float, string>(OnPlayerDamaged);
+        eventHandlers[SyncEvents.PlayerDamaged] += new Action<Player, float, string, int>(OnPlayerDamaged);
     }
 
-    private void OnPlayerDamaged([FromSource] Player player, float amount, string source)
+    private void OnPlayerDamaged([FromSource] Player player, float amount, string source, int bone)
     {
         CharacterState? character = _characters.Find(PlayerIdentity.CharacterIdOf(player));
 
         if (character is null)
             return;
 
-        _damage.Apply(character, source, amount);
+        _damage.Apply(character, source, amount, bone);
     }
 }

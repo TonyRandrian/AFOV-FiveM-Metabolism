@@ -23,6 +23,7 @@ public sealed class MetabolismConfig
     public IReadOnlyList<GaugeAnimationRule> GaugeAnimations { get; }
     public IReadOnlyList<GaugeRestrictionRule> GaugeRestrictions { get; }
     public IReadOnlyList<DamageSourceRule> DamageSources { get; }
+    public IReadOnlyList<BodyZone> BodyZones { get; }
     public const string HealthGaugeId = "Health";
 
 
@@ -35,7 +36,8 @@ public sealed class MetabolismConfig
         IEnumerable<GaugeEffectRule> bodyEffects,
         IEnumerable<GaugeAnimationRule> gaugeAnimations,
         IEnumerable<GaugeRestrictionRule> gaugeRestrictions,
-        IEnumerable<DamageSourceRule> damageSources)
+        IEnumerable<DamageSourceRule> damageSources,
+        IEnumerable<BodyZone> bodyZones)
     {
         Gauges = [.. gauges ?? throw new ArgumentNullException(nameof(gauges))];
         NeedRates = [.. needRates ?? throw new ArgumentNullException(nameof(needRates))];
@@ -46,6 +48,7 @@ public sealed class MetabolismConfig
         GaugeAnimations = [.. gaugeAnimations ?? throw new ArgumentNullException(nameof(gaugeAnimations))];
         GaugeRestrictions = [.. gaugeRestrictions ?? throw new ArgumentNullException(nameof(gaugeRestrictions))];
         DamageSources = [.. damageSources ?? throw new ArgumentNullException(nameof(damageSources))];
+        BodyZones = [.. bodyZones ?? throw new ArgumentNullException(nameof(bodyZones))];
 
         HashSet<string> gaugeIds = [with(StringComparer.OrdinalIgnoreCase)];
 
@@ -82,6 +85,9 @@ public sealed class MetabolismConfig
 
         foreach (DamageSourceRule rule in DamageSources)
             EnsureKnownDamageSource(rule.Source);
+
+        foreach (BodyZone zone in BodyZones)
+            EnsureGaugeExists(gaugeIds, zone.GaugeId, "Body zone");
     }
 
     private static void EnsureGaugeExists(HashSet<string> gaugeIds, string gaugeId, string owner)

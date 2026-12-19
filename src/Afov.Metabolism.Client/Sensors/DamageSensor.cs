@@ -63,7 +63,16 @@ internal sealed class DamageSensor
         uint weaponHash = unchecked((uint)Convert.ToInt32(args[WeaponHashIndex]));
         string source = DamageSourceClassifier.Classify(attacker, weaponHash);
 
-        BaseScript.TriggerServerEvent(SyncEvents.PlayerDamaged, damage, source);
+        BaseScript.TriggerServerEvent(SyncEvents.PlayerDamaged, damage, source, ReadDamagedBone(ped));
+    }
+
+    private static int ReadDamagedBone(int ped)
+    {
+        int bone = 0;
+        GetPedLastDamageBone(ped, ref bone);
+        ClearPedLastDamageBone(ped);
+
+        return bone;
     }
 
     private void Refill(int ped)

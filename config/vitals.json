@@ -62,5 +62,47 @@
     "initialValue": 37,
     "lowerCriticalThreshold": 35,
     "upperCriticalThreshold": 38
+  },
+  {
+    "id": "Head",
+    "min": 0,
+    "max": 100,
+    "initialValue": 100,
+    "lowerCriticalThreshold": 20
+  },
+  {
+    "id": "Torso",
+    "min": 0,
+    "max": 100,
+    "initialValue": 100,
+    "lowerCriticalThreshold": 20
+  },
+  {
+    "id": "LeftArm",
+    "min": 0,
+    "max": 100,
+    "initialValue": 100,
+    "lowerCriticalThreshold": 20
+  },
+  {
+    "id": "RightArm",
+    "min": 0,
+    "max": 100,
+    "initialValue": 100,
+    "lowerCriticalThreshold": 20
+  },
+  {
+    "id": "LeftLeg",
+    "min": 0,
+    "max": 100,
+    "initialValue": 100,
+    "lowerCriticalThreshold": 20
+  },
+  {
+    "id": "RigthLed",
+    "min": 0,
+    "max": 100,
+    "initialValue": 100,
+    "lowerCriticalThreshold": 20
   }
 ]

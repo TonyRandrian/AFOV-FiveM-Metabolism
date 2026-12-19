@@ -24,6 +24,7 @@ public sealed class JsonMetabolismConfigSource : IMetabolismConfigSource
     private const string ActivityGaugesFile = "config/activity-gauges.json";
     private const string GaugeRestrictionsFile = "config/gauge-restrictions.json";
     private const string DamageSourcesFile = "config/damage-sources.json";
+    private const string BodyZonesFile = "config/body-zones.json";
 
 
     private static readonly JsonSerializerSettings Settings = new()
@@ -59,6 +60,8 @@ public sealed class JsonMetabolismConfigSource : IMetabolismConfigSource
             (GaugeRestrictionsFile, entry => entry.ToRule());
         List<DamageSourceRule> damageSources = ReadEntries<DamageSourceRuleJson, DamageSourceRule>
             (DamageSourcesFile, entry => entry.ToRule());
+        List<BodyZone> bodyZones = ReadEntries<BodyZoneJson, BodyZone>
+            (BodyZonesFile, entry => entry.ToZone());
 
         return new MetabolismConfig(
             gauges, 
@@ -69,7 +72,8 @@ public sealed class JsonMetabolismConfigSource : IMetabolismConfigSource
             bodyEffects, 
             gaugeAnimations, 
             gaugeRestrictions,
-            damageSources);
+            damageSources,
+            bodyZones);
     }
 
     private TResult ReadObject<TJson, TResult>(string path, Func<TJson, TResult> convert)

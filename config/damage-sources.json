@@ -1,31 +1,89 @@
 [
   {
     "source": "Firearm",
-    "multiplier": 1.0
+    "multiplier": 1.0,
+    "useBone": true
   },
   {
     "source": "Melee",
-    "multiplier": 1.0
+    "multiplier": 1.0,
+    "useBone": true
   },
   {
     "source": "Unarmed",
-    "multiplier": 0.5
+    "multiplier": 0.5,
+    "useBone": true
   },
   {
     "source": "Vehicle",
-    "multiplier": 1.0
+    "multiplier": 1.0,
+    "useBone": true
   },
   {
     "source": "Fall",
-    "multiplier": 1.0
+    "multiplier": 1.0,
+    "zones": [
+      {
+        "gaugeId": "LeftLeg",
+        "share": 0.5
+      },
+      {
+        "gaugeId": "RightLeg",
+        "share": 0.5
+      }
+    ]
   },
   {
     "source": "Explosion",
-    "multiplier": 1.0
+    "multiplier": 1.0,
+    "zones": [
+      {
+        "gaugeId": "Torso",
+        "share": 0.4
+      },
+      {
+        "gaugeId": "LeftArm",
+        "share": 0.2
+      },
+      {
+        "gaugeId": "RightArm",
+        "share": 0.2
+      },
+      {
+        "gaugeId": "Head",
+        "share": 0.2
+      }
+    ]
   },
   {
     "source": "Fire",
-    "multiplier": 1.0
+    "multiplier": 1.0,
+    "zones": [
+      {
+        "gaugeId": "Head",
+        "share": 0.1
+      },
+      {
+        "gaugeId": "Torso",
+        "share": 0.1
+      },
+      {
+        "gaugeId": "LeftArm",
+        "share": 0.2
+      },
+      {
+        "gaugeId": "RightArm",
+        "share": 0.2
+      },
+      {
+        "gaugeId": "LeftLeg",
+        "share": 0.2
+      },
+      {
+        "gaugeId": "RightLeg",
+        "share": 0.2
+      }
+    ]
   },
   {
     "source": "Environment",
@@ -33,6 +91,7 @@
   },
   {
     "source": "Other",
-    "multiplier": 1.0
+    "multiplier": 1.0,
+    "useBone": true
   }
 ]

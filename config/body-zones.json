@@ -1,0 +1,33 @@
+[
+  {
+    "gaugeId": "Head",
+    "damageMultiplier": 10.0,
+    "bones": [ 31086 ]
+  },
+  {
+    "gaugeId": "Torso",
+    "damageMultiplier": 2.0,
+    "bones": [ 0, 23553, 24816, 24817, 24818, 39317, 11816 ],
+    "fallback": true
+  },
+  {
+    "gaugeId": "LeftArm",
+    "damageMultiplier": 1.0,
+    "bones": [ 64729, 45509, 61163, 18905 ]
+  },
+  {
+    "gaugeId": "RightArm",
+    "damageMultiplier": 1.0,
+    "bones": [ 10706, 40269, 28252, 57005 ]
+  },
+  {
+    "gaugeId": "LeftLeg",
+    "damageMultiplier": 1.0,
+    "bones": [ 58271, 63931, 14201 ]
+  },
+  {
+    "gaugeId": "RightLeg",
+    "damageMultiplier": 1.0,
+    "bones": [ 51826, 36864, 52301 ]
+  }
+]
