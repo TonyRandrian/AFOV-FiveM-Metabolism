@@ -15,9 +15,128 @@
     "gaugeId": "Bladder",
     "minState": "Critical",
     "walkStyle": "move_m@quick",
-    "animationDictionary": "misscarsteal4@toilet",
-    "animationClip": "desperate_toilet_base_idle",
+    "animationClips": [
+      "misscarsteal4@toilet/desperate_toilet_base_idle"
+    ],
     "intervalSeconds": 30,
     "priority": 40
+  },
+  {
+    "gaugeId": "Apnea",
+    "minState": "Depleted",
+    "animationClips": [
+      "combat@damage@writheidle_a/writhe_idle_a"
+    ],
+    "loopLastClip": true,
+    "priority": 100
+  },
+  {
+    "gaugeId": "Head",
+    "minState": "Low",
+    "animationClips": [
+      "anim@mp_player_intupperface_palm/enter",
+      "anim@mp_player_intupperface_palm/exit"
+    ],
+    "intervalSeconds": 25,
+    "priority": 50
+  },
+  {
+    "gaugeId": "Head",
+    "minState": "Critical",
+    "animationClips": [
+      "amb@world_human_bum_standing@drunk@idle_a/idle_a"
+    ],
+    "intervalSeconds": 25,
+    "priority": 80
+  },
+  {
+    "gaugeId": "Head",
+    "minState": "Depleted",
+    "animationClips": [
+      "combat@damage@injured_pistol@to_writhe/variation_a",
+      "combat@damage@writheidle_a/writhe_idle_a"
+    ],
+    "loopLastClip": true,
+    "priority": 100
+  },
+  {
+    "gaugeId": "Torso",
+    "minState": "Critical",
+    "animationClips": [
+      "anim@scripted@ulp_missions@injured_agent@/enter_male",
+      "anim@scripted@ulp_missions@injured_agent@/exit_male"
+    ],
+    "intervalSeconds": 30,
+    "priority": 85
+  },
+  {
+    "gaugeId": "Torso",
+    "minState": "Depleted",
+    "animationClips": [
+      "combat@damage@injured_pistol@to_writhe/variation_a",
+      "combat@damage@writheidle_a/writhe_idle_c"
+    ],
+    "loopLastClip": true,
+    "priority": 95
+  },
+  {
+    "gaugeId": "LeftArm",
+    "minState": "Low",
+    "animationClips": [
+      "misstattoo_parlour@shop_ig_4bplayer/left_arm_idle_b"
+    ],
+    "intervalSeconds": 25,
+    "priority": 50
+  },
+  {
+    "gaugeId": "LeftArm",
+    "minState": "Critical",
+    "animationClips": [
+      "random@chasethieves1/struggle_loop_a_shopkeeper"
+    ],
+    "intervalSeconds": 25,
+    "priority": 75
+  },
+  {
+    "gaugeId": "RightArm",
+    "minState": "Low",
+    "animationClips": [
+      "misstattoo_parlour@shop_ig_4bplayer/right_arm_idle_b"
+    ],
+    "intervalSeconds": 25,
+    "priority": 50
+  },
+  {
+    "gaugeId": "RightArm",
+    "minState": "Critical",
+    "animationClips": [
+      "random@chasethieves1/struggle_loop_a_shopkeeper"
+    ],
+    "intervalSeconds": 25,
+    "priority": 75
+  },
+  {
+    "gaugeId": "LeftLeg",
+    "minState": "Low",
+    "walkStyle": "move_m@injured",
+    "priority": 50
+  },
+  {
+    "gaugeId": "LeftLeg",
+    "minState": "Critical",
+    "walkStyle": "anim@move_lester",
+    "priority": 70
+  },
+  {
+    "gaugeId": "RightLeg",
+    "minState": "Low",
+    "walkStyle": "move_m@injured",
+    "priority": 50
+  },
+  {
+    "gaugeId": "RightLeg",
+    "minState": "Critical",
+    "walkStyle": "anim@move_lester",
+    "priority": 70
   }
 ]

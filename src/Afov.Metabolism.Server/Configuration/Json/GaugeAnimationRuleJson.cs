@@ -15,9 +15,9 @@ internal sealed class GaugeAnimationRuleJson
 
     public string? WalkStyle { get; set; }
 
-    public string? AnimationDictionary { get; set; }
+    public string[]? AnimationClips { get; set; }
 
-    public string? AnimationClip { get; set; }
+    public bool LoopLastClip { get; set; }
 
     public float IntervalSeconds { get; set; }
 
@@ -27,9 +27,9 @@ internal sealed class GaugeAnimationRuleJson
 
     public GaugeAnimationRule ToRule()
     {
-        BodyAnimation? animation = AnimationDictionary is null && AnimationClip is null
+        BodyAnimation? animation = AnimationClips is null
             ? null
-            : new BodyAnimation(AnimationDictionary!, AnimationClip!, IntervalSeconds);
+            : new BodyAnimation(AnimationClips, LoopLastClip, IntervalSeconds);
 
         return new GaugeAnimationRule(GaugeId, MinState, WalkStyle, animation, Priority);
     }

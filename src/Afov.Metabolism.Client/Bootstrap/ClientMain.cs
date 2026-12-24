@@ -20,11 +20,11 @@ public sealed class ClientMain : BaseScript
         FlyActuator flies = new();
         ControlRestrictionActuator controls = new();
         WalkStyleActuator walkStyle = new();
-        PeriodicAnimationActuator animation = new();
         ActivitySensor activity = new();
         DeathActuator death = new();
         LifeSensor life = new();
         DamageSensor damage = new();
+        BodyAnimationActuator animation = new();
 
         new EffectsListener(shiver, screenBlur, movementSpeed, flies, controls).Start(EventHandlers);
         new AnimationsListener(walkStyle, animation).Start(EventHandlers);

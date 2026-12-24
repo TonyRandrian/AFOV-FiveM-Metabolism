@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 
 using Afov.Metabolism.Client.Actuators;
 using Afov.Metabolism.Contracts.Events;
@@ -10,10 +12,10 @@ namespace Afov.Metabolism.Client.Api;
 internal sealed class AnimationsListener
 {
     private readonly WalkStyleActuator _walkStyle;
-    private readonly PeriodicAnimationActuator _animation;
+    private readonly BodyAnimationActuator _animation;
 
 
-    public AnimationsListener(WalkStyleActuator walkStyle, PeriodicAnimationActuator animation)
+    public AnimationsListener(WalkStyleActuator walkStyle, BodyAnimationActuator animation)
     {
         _walkStyle = walkStyle ?? throw new ArgumentNullException(nameof(walkStyle));
         _animation = animation ?? throw new ArgumentNullException(nameof(animation));
@@ -21,12 +23,12 @@ internal sealed class AnimationsListener
 
     public void Start(EventHandlerDictionary eventHandlers)
     {
-        eventHandlers[SyncEvents.AnimationsUpdated] += new Action<string, string, string, float>(OnAnimationsUpdated);
+        eventHandlers[SyncEvents.AnimationsUpdated] += new Action<string, List<object>, bool, float>(OnAnimationsUpdated);
     }
 
-    private void OnAnimationsUpdated(string walkStyle, string dictionary, string clip, float intervalSeconds)
+    private void OnAnimationsUpdated(string walkStyle, List<object> clips, bool loopLastClip, float intervalSeconds)
     {
         _walkStyle.SetWalkStyle(walkStyle);
-        _animation.SetAnimation(dictionary, clip, intervalSeconds);
+        _animation.SetAnimation(clips.Cast<string>(), loopLastClip, intervalSeconds);
     }
 }

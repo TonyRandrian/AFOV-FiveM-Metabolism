@@ -74,11 +74,13 @@ internal sealed class EffectsPublisher
         _lastWalkStyle = effects.WalkStyle;
         _lastAnimation = effects.Animation;
 
+        List<string> clips = [.. effects.Animation?.Clips ?? []];
+
         _player.TriggerEvent(
             SyncEvents.AnimationsUpdated,
             effects.WalkStyle ?? string.Empty,
-            effects.Animation?.Dictionary ?? string.Empty,
-            effects.Animation?.Clip ?? string.Empty,
+            clips,
+            effects.Animation?.LoopLastClip ?? false,
             effects.Animation?.IntervalSeconds ?? 0f);
     }
 
