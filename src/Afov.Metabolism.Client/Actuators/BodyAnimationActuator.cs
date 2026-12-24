@@ -20,7 +20,7 @@ internal sealed class BodyAnimationActuator
     private int _repeatMilliseconds;
     private int _nextClip;
     private int _nextPlayTime;
-
+    private int _pausedUntil;
 
     public void SetAnimation(IEnumerable<string> clipPaths, bool loopLastClip, float intervalSeconds)
     {
@@ -39,11 +39,16 @@ internal sealed class BodyAnimationActuator
         _nextPlayTime = 0;
     }
 
+    public void PauseFor(int milliseconds)
+    {
+        _pausedUntil = GetGameTimer() + milliseconds;
+    }
+
     public async Task OnTickAsync()
     {
         await BaseScript.Delay(IntervalMilliseconds);
 
-        if (_clips.Length == 0 || GetGameTimer() < _nextPlayTime)
+        if (_clips.Length == 0 || GetGameTimer() < Math.Max(_nextPlayTime, _pausedUntil))
             return;
 
         int ped = PlayerPedId();

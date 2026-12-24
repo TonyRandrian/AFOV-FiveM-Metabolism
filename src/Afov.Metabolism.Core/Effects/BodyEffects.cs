@@ -13,6 +13,7 @@ public sealed class BodyEffects
     public string? WalkStyle { get; private set; }
     public BodyAnimation? Animation { get; private set; }
     public ActionRestriction Restrictions { get; private set; }
+    public bool BladderAccident { get; set; }
 
 
     public void Reset()
@@ -24,6 +25,7 @@ public sealed class BodyEffects
         WalkStyle = null;
         Animation = null;
         Restrictions = ActionRestriction.None;
+        BladderAccident = false;
     }
 
     public void SetAnimations(string? walkStyle, BodyAnimation? animation)

@@ -51,6 +51,7 @@ public sealed class ServerMain : BaseScript
             new ActivityGaugesSystem(config.ActivityGauges),
             new BodyTemperatureSystem(config.BodyTemperature),
             new GaugeInfluencesSystem(config.GaugeInfluences),
+            new BladderAccidentSystem(MetabolismConfig.BladderGaugeId, MetabolismConfig.HygieneGaugeId),
             new DeathSystem(MetabolismConfig.HealthGaugeId),
             new GaugeEffectsSystem(config.BodyEffects),
             new GaugeAnimationsSystem(config.GaugeAnimations),

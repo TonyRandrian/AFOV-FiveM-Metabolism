@@ -14,4 +14,5 @@ public static class SyncEvents
     public const string PlayerDamaged = "metabolism:sync:playerDamaged";
     public const string ConsumablesUpdated = "metabolism:sync:consumablesUpdated";
     public const string ConsumableUsed = "metabolism:sync:consumableUsed";
+    public const string BladderAccident = "metabolism:sync:bladderAccident";
 }

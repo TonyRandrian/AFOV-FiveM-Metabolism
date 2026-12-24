@@ -26,6 +26,8 @@ public sealed class MetabolismConfig
     public IReadOnlyList<DamageSourceRule> DamageSources { get; }
     public IReadOnlyList<BodyZone> BodyZones { get; }
     public const string HealthGaugeId = "Health";
+    public const string BladderGaugeId = "Bladder";
+    public const string HygieneGaugeId = "Hygiene";
     public IReadOnlyList<Consumable> Consumables { get; }
 
 
@@ -92,6 +94,9 @@ public sealed class MetabolismConfig
 
         foreach (BodyZone zone in BodyZones)
             EnsureGaugeExists(gaugeIds, zone.GaugeId, "Body zone");
+
+        EnsureGaugeExists(gaugeIds, BladderGaugeId, "Bladder accident");
+        EnsureGaugeExists(gaugeIds, HygieneGaugeId, "Bladder accident");
     }
 
     private static void EnsureGaugeExists(HashSet<string> gaugeIds, string gaugeId, string owner)
