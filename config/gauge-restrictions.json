@@ -36,23 +36,33 @@
   },
   {
     "gaugeId": "LeftArm",
-    "minState": "Critical",
+    "minState": "Low",
     "restrictions": "NoAim"
   },
   {
     "gaugeId": "LeftArm",
+    "minState": "Critical",
+    "restrictions": "NoFire"
+  },
+  {
+    "gaugeId": "LeftArm",
     "minState": "Depleted",
-    "restrictions": "NoFire, NoMelee"
+    "restrictions": "NoMelee"
   },
   {
     "gaugeId": "RightArm",
-    "minState": "Critical",
+    "minState": "Low",
     "restrictions": "NoAim"
   },
   {
     "gaugeId": "RightArm",
+    "minState": "Critical",
+    "restrictions": "NoFire"
+  },
+  {
+    "gaugeId": "RightArm",
     "minState": "Depleted",
-    "restrictions": "NoFire, NoMelee"
+    "restrictions": "NoMelee"
   },
   {
     "gaugeId": "Head",

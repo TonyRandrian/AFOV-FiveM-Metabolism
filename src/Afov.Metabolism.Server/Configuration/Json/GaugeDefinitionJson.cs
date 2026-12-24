@@ -25,10 +25,18 @@ internal sealed class GaugeDefinitionJson
     public float? LowerCriticalThreshold { get; set; }
 
     public float? UpperCriticalThreshold { get; set; }
+    public float? LowThreshold { get; }
 
 
     public GaugeDefinition ToDefinition()
     {
-        return new GaugeDefinition(Id, Min, Max, InitialValue, LowerCriticalThreshold, UpperCriticalThreshold);
+        return new GaugeDefinition(
+            Id, 
+            Min, 
+            Max, 
+            InitialValue, 
+            LowerCriticalThreshold, 
+            UpperCriticalThreshold, 
+            LowThreshold);
     }
 }

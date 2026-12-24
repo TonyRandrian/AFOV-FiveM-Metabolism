@@ -3,6 +3,7 @@
 public enum GaugeState
 {
     Healthy,
+    Low,
     Critical,
     Depleted,
 }

@@ -12,6 +12,7 @@ public sealed class GaugeDefinition
     public float InitialValue { get; }
     public float? LowerCriticalThreshold { get; }
     public float? UpperCriticalThreshold { get; }
+    public float? LowThreshold { get; }
 
 
     public GaugeDefinition(
@@ -20,7 +21,8 @@ public sealed class GaugeDefinition
         float max,
         float initialValue,
         float? lowerCriticalThreshold = null,
-        float? upperCriticalThreshold = null)
+        float? upperCriticalThreshold = null,
+        float? lowThreshold = null)
     {
         Id = Guard.NotBlank(id, nameof(id));
         Min = Guard.Finite(min, nameof(min));
@@ -28,6 +30,7 @@ public sealed class GaugeDefinition
         InitialValue = Guard.Finite(initialValue, nameof(initialValue));
         LowerCriticalThreshold = lowerCriticalThreshold;
         UpperCriticalThreshold = upperCriticalThreshold;
+        LowThreshold = lowThreshold;
 
         if (Min >= Max)
             throw new ArgumentException($"Gauge '{Id}': min ({Min}) must be lower than max ({Max}).");
@@ -46,6 +49,14 @@ public sealed class GaugeDefinition
             throw new ArgumentException(
                 $"Gauge '{Id}': lower critical threshold ({LowerCriticalThreshold}) " +
                 $"must be lower than upper critical threshold ({UpperCriticalThreshold}).");
+
+        if (LowThreshold.HasValue)
+            EnsureWithinBounds(LowThreshold.Value, nameof(lowThreshold));
+
+        if (LowThreshold < LowerCriticalThreshold)
+            throw new ArgumentException(
+                $"Gauge '{Id}': low threshold ({LowThreshold}) " +
+                $"must be higher than lower critical threshold ({LowerCriticalThreshold}).");
     }
 
     public GaugeState ResolveState(float value)
@@ -58,6 +69,9 @@ public sealed class GaugeDefinition
 
         if (UpperCriticalThreshold.HasValue && value >= UpperCriticalThreshold.Value)
             return GaugeState.Critical;
+
+        if (LowThreshold.HasValue && value <= LowThreshold.Value)
+            return GaugeState.Low;
 
         return GaugeState.Healthy;
     }

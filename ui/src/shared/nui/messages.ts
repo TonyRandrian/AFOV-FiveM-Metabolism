@@ -1,5 +1,5 @@
 // Mirror of Afov.Metabolism.Contracts.Dtos.GaugeDto, as serialized by the server (GaugesPublisher).
-export type GaugeStatus = 'Healthy' | 'Critical' | 'Depleted';
+export type GaugeStatus = 'Healthy' | 'Low' | 'Critical' | 'Depleted';
 
 export interface GaugeDto {
   id: string;
