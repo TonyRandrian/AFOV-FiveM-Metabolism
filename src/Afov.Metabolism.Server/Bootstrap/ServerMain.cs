@@ -8,6 +8,7 @@ using Afov.Metabolism.Core.Exertion;
 using Afov.Metabolism.Core.Health;
 using Afov.Metabolism.Core.Needs;
 using Afov.Metabolism.Core.Simulation;
+using Afov.Metabolism.Core.Treatment;
 using Afov.Metabolism.Server.Api.Commands;
 using Afov.Metabolism.Server.Api.Events;
 using Afov.Metabolism.Server.Configuration;
@@ -67,9 +68,16 @@ public sealed class ServerMain : BaseScript
         clientSubscriptions.Register(EventHandlers);
         new ActivityEvents(characters).Register(EventHandlers);
         new LifeEvents(characters, MetabolismConfig.HealthGaugeId).Register(EventHandlers);
-        DamageApplier damage = new(config.DamageSources, new BodyZoneMap(config.BodyZones), MetabolismConfig.HealthGaugeId);
+
+        BodyZoneMap zones = new(config.BodyZones);
+        DamageApplier damage = new(config.DamageSources, zones, MetabolismConfig.HealthGaugeId);
         new DamageEvents(characters, damage).Register(EventHandlers);
+
+        InMemoryInventory inventory = new();
+        TreatmentApplier treatment = new(config.Consumables, zones, inventory, MetabolismConfig.HealthGaugeId);
+
         new GaugesDebugCommand(characters, Players).Register();
+        new TreatmentDebugCommand(characters, Players, config.Consumables, inventory, treatment).Register();
 
         Tick += new SimulationTicker(runner, new WeatherAmbientTemperature(GlobalState), clientSubscriptions).OnTickAsync;
 

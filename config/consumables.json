@@ -1,0 +1,12 @@
+[
+  {
+    "id": "Bandage",
+    "healthHeal": 10.0,
+    "zoneHeal": 30.0
+  },
+  {
+    "id": "Medkit",
+    "healthHeal": 40.0,
+    "zoneHeal": 60.0
+  }
+]

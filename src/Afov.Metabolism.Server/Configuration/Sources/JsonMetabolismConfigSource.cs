@@ -6,6 +6,7 @@ using Afov.Metabolism.Core.Effects;
 using Afov.Metabolism.Core.Environment;
 using Afov.Metabolism.Core.Exertion;
 using Afov.Metabolism.Core.Needs;
+using Afov.Metabolism.Core.Treatment;
 using Afov.Metabolism.Core.Vitals;
 using Afov.Metabolism.Server.Configuration.Json;
 
@@ -25,6 +26,7 @@ public sealed class JsonMetabolismConfigSource : IMetabolismConfigSource
     private const string GaugeRestrictionsFile = "config/gauge-restrictions.json";
     private const string DamageSourcesFile = "config/damage-sources.json";
     private const string BodyZonesFile = "config/body-zones.json";
+    private const string ConsumablesFile = "config/consumables.json";
 
 
     private static readonly JsonSerializerSettings Settings = new()
@@ -62,6 +64,8 @@ public sealed class JsonMetabolismConfigSource : IMetabolismConfigSource
             (DamageSourcesFile, entry => entry.ToRule());
         List<BodyZone> bodyZones = ReadEntries<BodyZoneJson, BodyZone>
             (BodyZonesFile, entry => entry.ToZone());
+        List<Consumable> consumables = ReadEntries<ConsumableJson, Consumable>
+            (ConsumablesFile, entry => entry.ToConsumable());
 
         return new MetabolismConfig(
             gauges, 
@@ -73,7 +77,8 @@ public sealed class JsonMetabolismConfigSource : IMetabolismConfigSource
             gaugeAnimations, 
             gaugeRestrictions,
             damageSources,
-            bodyZones);
+            bodyZones,
+            consumables);
     }
 
     private TResult ReadObject<TJson, TResult>(string path, Func<TJson, TResult> convert)

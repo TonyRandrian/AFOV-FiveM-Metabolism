@@ -6,6 +6,7 @@ using Afov.Metabolism.Core.Effects;
 using Afov.Metabolism.Core.Environment;
 using Afov.Metabolism.Core.Exertion;
 using Afov.Metabolism.Core.Needs;
+using Afov.Metabolism.Core.Treatment;
 using Afov.Metabolism.Core.Vitals;
 
 using KnownDamageSources = Afov.Metabolism.Contracts.Enums.DamageSources;
@@ -25,6 +26,7 @@ public sealed class MetabolismConfig
     public IReadOnlyList<DamageSourceRule> DamageSources { get; }
     public IReadOnlyList<BodyZone> BodyZones { get; }
     public const string HealthGaugeId = "Health";
+    public IReadOnlyList<Consumable> Consumables { get; }
 
 
     public MetabolismConfig(
@@ -37,7 +39,8 @@ public sealed class MetabolismConfig
         IEnumerable<GaugeAnimationRule> gaugeAnimations,
         IEnumerable<GaugeRestrictionRule> gaugeRestrictions,
         IEnumerable<DamageSourceRule> damageSources,
-        IEnumerable<BodyZone> bodyZones)
+        IEnumerable<BodyZone> bodyZones,
+        IEnumerable<Consumable> consumables)
     {
         Gauges = [.. gauges ?? throw new ArgumentNullException(nameof(gauges))];
         NeedRates = [.. needRates ?? throw new ArgumentNullException(nameof(needRates))];
@@ -49,6 +52,7 @@ public sealed class MetabolismConfig
         GaugeRestrictions = [.. gaugeRestrictions ?? throw new ArgumentNullException(nameof(gaugeRestrictions))];
         DamageSources = [.. damageSources ?? throw new ArgumentNullException(nameof(damageSources))];
         BodyZones = [.. bodyZones ?? throw new ArgumentNullException(nameof(bodyZones))];
+        Consumables = [.. consumables ?? throw new ArgumentNullException(nameof(consumables))];
 
         HashSet<string> gaugeIds = [with(StringComparer.OrdinalIgnoreCase)];
 

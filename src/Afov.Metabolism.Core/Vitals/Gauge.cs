@@ -10,6 +10,7 @@ public sealed class Gauge
     public string Id => Definition.Id;
     public float Value { get; private set; }
     public GaugeState State => Definition.ResolveState(Value);
+    public bool IsFull => Value >= Definition.Max;
 
 
     public Gauge(GaugeDefinition definition)
