@@ -1,0 +1,9 @@
+﻿:root {
+    font-size: calc(100vh / 67.5);
+    --white: rgb(240, 240, 240);
+    --black: rgb(15, 15, 15);
+    --blue: rgb(93, 182, 229);
+    --healthy: 225, 225, 225;
+    --injured: 240, 160, 40;
+    --critical: 224, 50, 50;
+}

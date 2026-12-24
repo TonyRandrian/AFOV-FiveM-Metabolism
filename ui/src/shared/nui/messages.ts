@@ -9,6 +9,12 @@ export interface GaugeDto {
   status: GaugeStatus;
 }
 
+// Mirror of Afov.Metabolism.Contracts.Dtos.ConsumableDto (ConsumablesPublisher).
+export interface ConsumableDto {
+    id: string;
+    quantity: number;
+}
+
 // Every message sent by the client script (NuiBridge.Send), by type.
 export interface NuiMessages {
   gaugesUpdated: GaugeDto[];

@@ -1,0 +1,31 @@
+﻿.body-silhouette {
+    display: block;
+    width: 100%;
+    overflow: visible;
+}
+
+.body-zone {
+    --zone-color: var(--healthy);
+    fill: rgba(var(--zone-color), 0.55);
+    stroke: rgb(var(--zone-color));
+    stroke-width: 2.5;
+}
+
+    .body-zone.is-low {
+        --zone-color: var(--injured);
+    }
+
+    .body-zone.is-critical {
+        --zone-color: var(--critical);
+    }
+
+    .body-zone.is-depleted {
+        --zone-color: var(--critical);
+        fill: rgba(120, 20, 20, 0.85);
+        stroke-dasharray: 6 4;
+    }
+
+    .body-zone.is-target {
+        stroke: var(--blue);
+        stroke-width: 5;
+    }

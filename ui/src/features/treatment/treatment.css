@@ -1,0 +1,68 @@
+﻿.treatment {
+    position: fixed;
+    top: 5vh;
+    left: 2.5vw;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-size: 1.15rem;
+    color: var(--white);
+    user-select: none;
+}
+
+.treatment-menu {
+    width: 27rem;
+    background: rgba(0, 0, 0, 0.75);
+}
+
+    .treatment-menu h1 {
+        margin: 0;
+        padding: 1rem;
+        font-size: 3rem;
+        font-style: italic;
+        text-align: center;
+        text-transform: uppercase;
+        background: linear-gradient(135deg, rgb(30, 110, 60), rgba(30, 110, 60, 0.55));
+    }
+
+    .treatment-menu p {
+        margin: 0;
+        padding: 0.5rem 0.7rem;
+        font-size: 1rem;
+        background: rgba(0, 0, 0, 0.6);
+    }
+
+.treatment-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 2.35rem;
+    padding: 0 0.7rem;
+    cursor: pointer;
+}
+
+    .treatment-row.is-selected {
+        background: var(--white);
+        color: var(--black);
+    }
+
+    .treatment-row.is-empty {
+        opacity: 0.45;
+    }
+
+.treatment-arrow {
+    padding: 0 0.6rem;
+}
+
+.treatment-body {
+    width: 11rem;
+    padding: 0.8rem 1rem;
+    background: rgba(0, 0, 0, 0.6);
+}
+
+.treatment-caption {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.4rem;
+}
