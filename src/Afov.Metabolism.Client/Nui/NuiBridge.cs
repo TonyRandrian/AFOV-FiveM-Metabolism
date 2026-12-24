@@ -11,11 +11,6 @@ internal sealed class NuiBridge
     private readonly EventHandlerDictionary _eventHandlers;
 
 
-    private const string UiReadyCallback = "uiReady";
-
-    public event Action? UiReady;
-
-
     public NuiBridge(EventHandlerDictionary eventHandlers)
     {
         _eventHandlers = eventHandlers ?? throw new ArgumentNullException(nameof(eventHandlers));
