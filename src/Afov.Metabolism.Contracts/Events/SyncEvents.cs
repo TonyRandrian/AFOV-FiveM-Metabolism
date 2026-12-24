@@ -12,4 +12,6 @@ public static class SyncEvents
     public const string PlayerDied = "metabolism:sync:playerDied"; /// client to server
     public const string PlayerRespawned = "metabolism:sync:playerRespawned";
     public const string PlayerDamaged = "metabolism:sync:playerDamaged";
+    public const string ConsumablesUpdated = "metabolism:sync:consumablesUpdated";
+    public const string ConsumableUsed = "metabolism:sync:consumableUsed";
 }

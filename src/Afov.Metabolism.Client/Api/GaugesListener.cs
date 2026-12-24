@@ -9,6 +9,7 @@ namespace Afov.Metabolism.Client.Api;
 
 internal sealed class GaugesListener
 {
+    private const string UiReadyCallback = "uiReady";
     private readonly NuiBridge _nui;
 
 
@@ -20,7 +21,7 @@ internal sealed class GaugesListener
     public void Start(EventHandlerDictionary eventHandlers)
     {
         eventHandlers[SyncEvents.GaugesUpdated] += new Action<string>(OnGaugesUpdated);
-        _nui.UiReady += RequestGauges;
+        _nui.On(UiReadyCallback, _ => RequestGauges());
     }
 
     private void RequestGauges()

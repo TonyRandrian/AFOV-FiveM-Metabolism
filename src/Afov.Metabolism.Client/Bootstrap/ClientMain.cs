@@ -13,6 +13,7 @@ public sealed class ClientMain : BaseScript
     {
         NuiBridge nui = new(EventHandlers);
         new GaugesListener(nui).Start(EventHandlers);
+        new TreatmentMenu(nui).Start(EventHandlers);
 
         ShiverActuator shiver = new();
         ScreenBlurActuator screenBlur = new();

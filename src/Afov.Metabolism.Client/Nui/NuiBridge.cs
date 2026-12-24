@@ -8,6 +8,9 @@ namespace Afov.Metabolism.Client.Nui;
 
 internal sealed class NuiBridge
 {
+    private readonly EventHandlerDictionary _eventHandlers;
+
+
     private const string UiReadyCallback = "uiReady";
 
     public event Action? UiReady;
@@ -15,11 +18,7 @@ internal sealed class NuiBridge
 
     public NuiBridge(EventHandlerDictionary eventHandlers)
     {
-        if (eventHandlers is null)
-            throw new ArgumentNullException(nameof(eventHandlers));
-
-        API.RegisterNuiCallbackType(UiReadyCallback);
-        eventHandlers[$"__cfx_nui:{UiReadyCallback}"] += new Action<IDictionary<string, object>, CallbackDelegate>(OnUiReady);
+        _eventHandlers = eventHandlers ?? throw new ArgumentNullException(nameof(eventHandlers));
     }
 
     public void Send(string type, string payloadJson)
@@ -27,9 +26,13 @@ internal sealed class NuiBridge
         API.SendNuiMessage($"{{\"type\":\"{type}\",\"payload\":{payloadJson}}}");
     }
 
-    private void OnUiReady(IDictionary<string, object> data, CallbackDelegate respond)
+    public void On(string callback, Action<IDictionary<string, object>> handler)
     {
-        respond("ok");
-        UiReady?.Invoke();
+        API.RegisterNuiCallbackType(callback);
+        _eventHandlers[$"__cfx_nui:{callback}"] += new Action<IDictionary<string, object>, CallbackDelegate>((data, respond) =>
+        {
+            respond("ok");
+            handler(data);
+        });
     }
 }

@@ -64,7 +64,8 @@ public sealed class ServerMain : BaseScript
         connections.Register(EventHandlers);
         connections.JoinAlreadyConnected(Players);
 
-        ClientSubscriptions clientSubscriptions = new(characters);
+        InMemoryInventory inventory = new();
+        ClientSubscriptions clientSubscriptions = new(characters, config.Consumables, inventory);
         clientSubscriptions.Register(EventHandlers);
         new ActivityEvents(characters).Register(EventHandlers);
         new LifeEvents(characters, MetabolismConfig.HealthGaugeId).Register(EventHandlers);
@@ -73,8 +74,8 @@ public sealed class ServerMain : BaseScript
         DamageApplier damage = new(config.DamageSources, zones, MetabolismConfig.HealthGaugeId);
         new DamageEvents(characters, damage).Register(EventHandlers);
 
-        InMemoryInventory inventory = new();
         TreatmentApplier treatment = new(config.Consumables, zones, inventory, MetabolismConfig.HealthGaugeId);
+        new TreatmentEvents(characters, treatment, clientSubscriptions).Register(EventHandlers);
 
         new GaugesDebugCommand(characters, Players).Register();
         new TreatmentDebugCommand(characters, Players, config.Consumables, inventory, treatment).Register();
