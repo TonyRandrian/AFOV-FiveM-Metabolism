@@ -21,6 +21,7 @@ internal sealed class EffectsPublisher
     private float _lastBlur;
     private float _lastSpeedMultiplier;
     private float _lastFlies;
+    private float _lastDrowsiness;
     private bool _hasPublishedAnimations;
     private string? _lastWalkStyle;
     private BodyAnimation? _lastAnimation;
@@ -46,12 +47,14 @@ internal sealed class EffectsPublisher
         float blur = Round(effects.Blur);
         float speedMultiplier = Round(effects.SpeedMultiplier);
         float flies = Round(effects.Flies);
+        float drowsiness = Round(effects.Drowsiness);
 
         if (_hasPublishedIntensities
             && shiver == _lastShiver
             && blur == _lastBlur
             && speedMultiplier == _lastSpeedMultiplier
-            && flies == _lastFlies)
+            && flies == _lastFlies
+            && drowsiness == _lastDrowsiness)
             return;
 
         _hasPublishedIntensities = true;
@@ -59,8 +62,9 @@ internal sealed class EffectsPublisher
         _lastBlur = blur;
         _lastSpeedMultiplier = speedMultiplier;
         _lastFlies = flies;
+        _lastDrowsiness = drowsiness;
 
-        _player.TriggerEvent(SyncEvents.EffectsUpdated, shiver, blur, speedMultiplier, flies);
+        _player.TriggerEvent(SyncEvents.EffectsUpdated, shiver, blur, speedMultiplier, flies, drowsiness);
     }
 
     private void PublishAnimations(BodyEffects effects)

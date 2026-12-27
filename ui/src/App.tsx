@@ -3,6 +3,7 @@ import { Hud } from './features/hud/Hud';
 import { startDevMocks } from './shared/nui/devMocks';
 import { isInGame, postToClient } from './shared/nui/nuiClient';
 import { Treatment } from './features/treatment/Treatment';
+import { SleepOverlay } from './features/sleep/SleepOverlay';
 
 export default function App() {
     useEffect(() => {
@@ -14,6 +15,7 @@ export default function App() {
         <>
             <Hud />
             <Treatment />
+            <SleepOverlay />
         </>
     );
 }

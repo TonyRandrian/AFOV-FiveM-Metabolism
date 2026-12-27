@@ -6,4 +6,5 @@ public enum BodyEffect
     Blur,
     Slowdown,
     Flies,
+    Drowsiness
 }

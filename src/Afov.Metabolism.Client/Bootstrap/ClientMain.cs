@@ -28,7 +28,7 @@ public sealed class ClientMain : BaseScript
         BodyAnimationActuator animation = new();
         BladderAccidentActuator accident = new(animation);
 
-        new EffectsListener(shiver, screenBlur, movementSpeed, flies, controls).Start(EventHandlers);
+        new EffectsListener(shiver, screenBlur, movementSpeed, flies, controls, nui).Start(EventHandlers);
         new AnimationsListener(walkStyle, animation).Start(EventHandlers);
         new LifeListener(death, accident).Start(EventHandlers);
         damage.Register(EventHandlers);

@@ -1,0 +1,13 @@
+﻿@property --eye-opening {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 90%;
+}
+
+.sleep-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse 95% var(--eye-opening) at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.45) 72%, rgba(0, 0, 0, 0.85) 88%, black 100%);
+    transition: --eye-opening 1s ease-out, opacity 1s ease-out;
+}

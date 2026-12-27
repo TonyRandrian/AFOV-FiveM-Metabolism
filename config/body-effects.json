@@ -89,5 +89,12 @@
     "start": 60.0,
     "full": 0.0,
     "strength": 0.7
+  },
+  {
+    "gaugeId": "Sleep",
+    "effect": "Drowsiness",
+    "start": 20.0,
+    "full": 0.0,
+    "strength": 1.0
   }
 ]

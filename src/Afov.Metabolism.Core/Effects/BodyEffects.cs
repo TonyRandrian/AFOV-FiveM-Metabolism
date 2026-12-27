@@ -14,6 +14,7 @@ public sealed class BodyEffects
     public BodyAnimation? Animation { get; private set; }
     public ActionRestriction Restrictions { get; private set; }
     public bool BladderAccident { get; set; }
+    public float Drowsiness { get; private set; }
 
 
     public void Reset()
@@ -26,6 +27,7 @@ public sealed class BodyEffects
         Animation = null;
         Restrictions = ActionRestriction.None;
         BladderAccident = false;
+        Drowsiness = 0f;
     }
 
     public void SetAnimations(string? walkStyle, BodyAnimation? animation)
@@ -52,6 +54,9 @@ public sealed class BodyEffects
                 break;
             case BodyEffect.Flies:
                 Flies = Math.Max(Flies, value);
+                break;
+            case BodyEffect.Drowsiness:
+                Drowsiness = Math.Max(Drowsiness, value);
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(effect), effect, "Unknown body effect");

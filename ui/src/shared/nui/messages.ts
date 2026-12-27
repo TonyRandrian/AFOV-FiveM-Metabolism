@@ -20,6 +20,7 @@ export interface NuiMessages {
     gaugesUpdated: GaugeDto[];
     consumablesUpdated: ConsumableDto[];
     treatmentMenuToggled: boolean;
+    drowsinessUpdated: number;
 }
 
 export type NuiMessageType = keyof NuiMessages;
