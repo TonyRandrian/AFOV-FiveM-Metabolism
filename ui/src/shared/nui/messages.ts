@@ -21,6 +21,8 @@ export interface NuiMessages {
     consumablesUpdated: ConsumableDto[];
     treatmentMenuToggled: boolean;
     drowsinessUpdated: number;
+    hudVisibilityChanged: boolean;
+    healthPanelToggled: boolean;
 }
 
 export type NuiMessageType = keyof NuiMessages;

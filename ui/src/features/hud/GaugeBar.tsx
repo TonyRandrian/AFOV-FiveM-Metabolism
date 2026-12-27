@@ -1,22 +1,41 @@
+import type { CSSProperties } from 'react';
 import type { GaugeDto } from '../../shared/nui/messages';
 import { gaugeDisplay } from './hudConfig';
 
 interface GaugeBarProps {
-  gauge: GaugeDto;
+    gauge: GaugeDto;
+    detailed?: boolean;
 }
 
-export function GaugeBar({ gauge }: GaugeBarProps) {
-  const { label, color } = gaugeDisplay(gauge.id);
-  const range = gauge.max - gauge.min;
-  const percent = range > 0 ? Math.min(100, Math.max(0, ((gauge.value - gauge.min) / range) * 100)) : 0;
+export function GaugeBar({ gauge, detailed = false }: GaugeBarProps) {
+    const { label, color, icon: Icon, hideWhenFull, unit } = gaugeDisplay(gauge.id);
+    const range = gauge.max - gauge.min;
+    const percent = range > 0 ? Math.min(100, Math.max(0, ((gauge.value - gauge.min) / range) * 100)) : 0;
 
-  return (
-    <div className={`gauge is-${gauge.status.toLowerCase()}`}>
-      <span className="gauge-label">{label}</span>
-      <div className="gauge-track">
-        <div className="gauge-fill" style={{ width: `${percent}%`, backgroundColor: color }} />
-      </div>
-      <span className="gauge-value">{gauge.value.toFixed(1)}</span>
-    </div>
-  );
+    const isAlert = gauge.status === 'Critical' || gauge.status === 'Depleted';
+    const isHidden = !detailed && hideWhenFull && percent >= 100;
+    const classes = ['gauge', detailed ? 'is-detailed' : '', isAlert ? 'is-alert' : '', isHidden ? 'is-hidden' : ''].join(' ');
+
+    return (
+        <div className={classes} style={{ '--gauge-color': color } as CSSProperties}>
+            <span className="gauge-icon">
+                <Icon />
+            </span>
+            <div className="gauge-content">
+                {detailed && (
+                    <div className="gauge-label">
+                        <span>{label}</span>
+                        {!unit && <span>{Math.round(percent)}%</span>}
+                    </div>
+                )}
+                {unit ? (
+                    <span className="gauge-number">{gauge.value.toFixed(1)}{unit}</span>
+                ) : (
+                    <div className="gauge-track">
+                        <div className="gauge-fill" style={{ width: `${percent}%` }} />
+                    </div>
+                )}
+            </div>
+        </div>
+    );
 }

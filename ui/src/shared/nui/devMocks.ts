@@ -7,6 +7,8 @@ function send<T extends NuiMessageType>(type: T, payload: NuiMessages[T]): void 
 
 const gauges: GaugeDto[] = [
     { id: 'Health', value: 100, min: 0, max: 100, status: 'Healthy' },
+    { id: 'Apnea', value: 100, min: 0, max: 100, status: 'Healthy' },
+    { id: 'Stamina', value: 70, min: 0, max: 100, status: 'Healthy' },
     { id: 'Hunger', value: 40, min: 0, max: 100, status: 'Healthy' },
     { id: 'Thirst', value: 18, min: 0, max: 100, status: 'Healthy' },
     { id: 'Sleep', value: 75, min: 0, max: 100, status: 'Healthy' },
@@ -30,10 +32,15 @@ export function startDevMocks(): void {
     send('consumablesUpdated', [{ id: 'Bandage', quantity: 3 }, { id: 'Medkit', quantity: 0 }]);
 
     let isMenuOpen = false;
+    let isPanelOpen = false;
     window.addEventListener('keydown', ({ key }) => {
-        if (key !== 'g') return;
-        isMenuOpen = !isMenuOpen;
-        send('treatmentMenuToggled', isMenuOpen);
+        if (key === 'g') {
+            isMenuOpen = !isMenuOpen;
+            send('treatmentMenuToggled', isMenuOpen);
+        } else if (key === 'k') {
+            isPanelOpen = !isPanelOpen;
+            send('healthPanelToggled', isPanelOpen);
+        }
     });
 
     setInterval(() => {

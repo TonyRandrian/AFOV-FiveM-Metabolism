@@ -1,27 +1,35 @@
+import { Droplet, Footprints, Heart, Moon, Package, Sparkles, Thermometer, Toilet, Utensils, Wind, type LucideIcon } from 'lucide-react';
+import type { GaugeDto } from '../../shared/nui/messages';
+
+// 'status': always visible next to the minimap. 'panel': in the health panel (K).
+export type GaugePlace = 'status' | 'panel';
+
 export interface GaugeDisplay {
     label: string;
     color: string;
+    icon: LucideIcon;
+    place: GaugePlace;
+    hideWhenFull?: boolean;
+    unit?: string;
 }
 
-// Display of each gauge (key = gauge id in config/vitals.json). Colors from the v1 HUD.
+// Display of each gauge (key = gauge id in config/vitals.json). Body zones are in features/body.
 const GAUGES: Record<string, GaugeDisplay> = {
-    Health: { label: 'Santé', color: '#72cc72' },
-    Apnea: { label: 'Oxygène', color: '#5db6e5' },
-    Stamina: { label: 'Endurance', color: '#f0c850' },
-    Hunger: { label: 'Faim', color: '#ea8e50' },
-    Thirst: { label: 'Soif', color: '#59acf0' },
-    Sleep: { label: 'Sommeil', color: '#ab7de2' },
-    Hygiene: { label: 'Hygiène', color: '#5fc9b4' },
-    Bladder: { label: 'Vessie', color: '#c28f54' },
-    Temperature: { label: 'Température', color: '#e05050' },
-    Head: { label: 'Tête', color: '#d98080' },
-    Torso: { label: 'Torse', color: '#d98080' },
-    LeftArm: { label: 'Bras gauche', color: '#d98080' },
-    RightArm: { label: 'Bras droit', color: '#d98080' },
-    LeftLeg: { label: 'Jambe gauche', color: '#d98080' },
-    RightLeg: { label: 'Jambe droite', color: '#d98080' },
+    Health: { label: 'Santé', color: '114, 204, 114', icon: Heart, place: 'status' },
+    Apnea: { label: 'Oxygène', color: '93, 182, 229', icon: Wind, place: 'status', hideWhenFull: true },
+    Stamina: { label: 'Endurance', color: '240, 200, 80', icon: Footprints, place: 'status', hideWhenFull: true },
+    Hunger: { label: 'Faim', color: '234, 142, 80', icon: Utensils, place: 'panel' },
+    Thirst: { label: 'Soif', color: '89, 172, 240', icon: Droplet, place: 'panel' },
+    Sleep: { label: 'Sommeil', color: '171, 125, 226', icon: Moon, place: 'panel' },
+    Hygiene: { label: 'Hygiène', color: '95, 201, 180', icon: Sparkles, place: 'panel' },
+    Bladder: { label: 'Vessie', color: '194, 143, 84', icon: Toilet, place: 'panel' },
+    Temperature: { label: 'Température', color: '224, 80, 80', icon: Thermometer, place: 'panel', unit: '°C' },
 };
 
 export function gaugeDisplay(id: string): GaugeDisplay {
-    return GAUGES[id] ?? { label: id, color: '#dcdcdc' };
+    return GAUGES[id] ?? { label: id, color: '220, 220, 220', icon: Package, place: 'panel' };
+}
+
+export function gaugesShownIn(place: GaugePlace, gauges: GaugeDto[]): GaugeDto[] {
+    return gauges.filter((gauge) => GAUGES[gauge.id]?.place === place);
 }
