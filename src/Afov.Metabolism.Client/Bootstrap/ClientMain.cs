@@ -14,6 +14,8 @@ public sealed class ClientMain : BaseScript
         NuiBridge nui = new(EventHandlers);
         new GaugesListener(nui).Start(EventHandlers);
         new TreatmentMenu(nui).Start(EventHandlers);
+        HudVisibility hud = new(nui);
+        hud.Start();
 
         ShiverActuator shiver = new();
         ScreenBlurActuator screenBlur = new();
@@ -45,6 +47,7 @@ public sealed class ClientMain : BaseScript
         Tick += death.OnTickAsync;
         Tick += life.OnTickAsync;
         Tick += damage.OnTickAsync;
+        Tick += hud.OnTickAsync;
 
         Debug.WriteLine("[Metabolism] Client started");
     }

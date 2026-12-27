@@ -2,8 +2,7 @@ import { useEffect, useState } from 'react';
 import type { ConsumableDto, GaugeDto } from '../../shared/nui/messages';
 import { postToClient } from '../../shared/nui/nuiClient';
 import { BodySilhouette } from '../body/BodySilhouette';
-import { BODY_ZONES } from '../body/bodyZones';
-import { gaugeDisplay } from '../hud/hudConfig';
+import { BODY_ZONE_LABELS, BODY_ZONES } from '../body/bodyZones';
 import { consumableLabel } from './treatmentConfig';
 import './treatment.css';
 
@@ -25,7 +24,7 @@ export function TreatmentMenu({ gauges, consumables }: TreatmentMenuProps) {
 
     const rowCount = consumables.length + 1;
     const zone = BODY_ZONES[zoneIndex];
-    const zoneLabel = gaugeDisplay(zone).label;
+    const zoneLabel = BODY_ZONE_LABELS[zone];
     const zoneHealth = gauges.find((gauge) => gauge.id === zone)?.value ?? 0;
 
     function moveSelection(step: number) {

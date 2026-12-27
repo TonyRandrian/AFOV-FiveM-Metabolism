@@ -7,3 +7,18 @@
     --injured: 240, 160, 40;
     --critical: 224, 50, 50;
 }
+
+body {
+    margin: 0;
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-weight: 500;
+    color: var(--white);
+    text-shadow: 0 0 0.15rem rgba(0, 0, 0, 0.9);
+    user-select: none;
+}
+
+@keyframes blink {
+    50% {
+        opacity: 0.35;
+    }
+}
