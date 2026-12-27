@@ -25,9 +25,6 @@ public sealed class BladderAccidentSystem : ISimulationSystem
     {
         Gauge bladder = state.Gauges.Get(_bladderGaugeId);
 
-        if (bladder.State != GaugeState.Depleted)
-            return;
-
         if (!bladder.IsFull)
             return;
 
