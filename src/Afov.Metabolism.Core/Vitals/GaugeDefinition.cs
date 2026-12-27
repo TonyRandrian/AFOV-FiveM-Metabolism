@@ -13,6 +13,7 @@ public sealed class GaugeDefinition
     public float? LowerCriticalThreshold { get; }
     public float? UpperCriticalThreshold { get; }
     public float? LowThreshold { get; }
+    public bool FillsUp { get; }
 
 
     public GaugeDefinition(
@@ -22,7 +23,8 @@ public sealed class GaugeDefinition
         float initialValue,
         float? lowerCriticalThreshold = null,
         float? upperCriticalThreshold = null,
-        float? lowThreshold = null)
+        float? lowThreshold = null,
+        bool fillsUp = false)
     {
         Id = Guard.NotBlank(id, nameof(id));
         Min = Guard.Finite(min, nameof(min));
@@ -31,6 +33,7 @@ public sealed class GaugeDefinition
         LowerCriticalThreshold = lowerCriticalThreshold;
         UpperCriticalThreshold = upperCriticalThreshold;
         LowThreshold = lowThreshold;
+        FillsUp = fillsUp;
 
         if (Min >= Max)
             throw new ArgumentException($"Gauge '{Id}': min ({Min}) must be lower than max ({Max}).");
@@ -61,7 +64,7 @@ public sealed class GaugeDefinition
 
     public GaugeState ResolveState(float value)
     {
-        if (value <= Min)
+        if (!FillsUp && value <= Min)
             return GaugeState.Depleted;
 
         if (LowerCriticalThreshold.HasValue && value <= LowerCriticalThreshold.Value)

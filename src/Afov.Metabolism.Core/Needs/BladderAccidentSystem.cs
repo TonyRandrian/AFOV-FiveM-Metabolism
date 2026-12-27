@@ -28,7 +28,10 @@ public sealed class BladderAccidentSystem : ISimulationSystem
         if (bladder.State != GaugeState.Depleted)
             return;
 
-        bladder.SetValue(bladder.Definition.Max);
+        if (!bladder.IsFull)
+            return;
+
+        bladder.SetValue(bladder.Definition.Min);
         state.Gauges.Get(_hygieneGaugeId).Decrease(HygieneLoss);
         state.Effects.BladderAccident = true;
     }

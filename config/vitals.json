@@ -52,8 +52,9 @@
     "id": "Bladder",
     "min": 0,
     "max": 100,
-    "initialValue": 100,
-    "lowerCriticalThreshold": 15
+    "initialValue": 0,
+    "upperCriticalThreshold": 85,
+    "fillsUp": true
   },
   {
     "id": "Temperature",

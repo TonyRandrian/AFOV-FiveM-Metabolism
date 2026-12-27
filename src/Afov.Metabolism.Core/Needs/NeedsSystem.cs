@@ -41,7 +41,12 @@ public sealed class NeedsSystem : ISimulationSystem
         {
             NeedDrainRate rate = _rates[i];
             Gauge gauge = state.Gauges.Get(rate.GaugeId);
-            gauge.Decrease(rate.DrainPerSecond * context.DeltaSeconds);
+            float amount = rate.DrainPerSecond * context.DeltaSeconds;
+
+            if (gauge.Definition.FillsUp)
+                gauge.Increase(amount);
+            else
+                gauge.Decrease(amount);
         }
     }
 }

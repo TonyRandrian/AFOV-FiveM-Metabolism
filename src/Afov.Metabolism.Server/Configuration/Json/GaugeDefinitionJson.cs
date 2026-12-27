@@ -26,6 +26,7 @@ internal sealed class GaugeDefinitionJson
 
     public float? UpperCriticalThreshold { get; set; }
     public float? LowThreshold { get; set; }
+    public bool FillsUp { get; set; }
 
 
     public GaugeDefinition ToDefinition()
@@ -37,6 +38,7 @@ internal sealed class GaugeDefinitionJson
             InitialValue, 
             LowerCriticalThreshold, 
             UpperCriticalThreshold, 
-            LowThreshold);
+            LowThreshold,
+            FillsUp);
     }
 }
