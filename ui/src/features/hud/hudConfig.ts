@@ -11,6 +11,7 @@ export interface GaugeDisplay {
     place: GaugePlace;
     hideWhenFull?: boolean;
     unit?: string;
+    lowAlertColor?: string;
 }
 
 // Display of each gauge (key = gauge id in config/vitals.json). Body zones are in features/body.
@@ -23,7 +24,7 @@ const GAUGES: Record<string, GaugeDisplay> = {
     Sleep: { label: 'Sommeil', color: '171, 125, 226', icon: Moon, place: 'panel' },
     Hygiene: { label: 'Hygiène', color: '95, 201, 180', icon: Sparkles, place: 'panel' },
     Bladder: { label: 'Vessie', color: '194, 143, 84', icon: Toilet, place: 'panel' },
-    Temperature: { label: 'Température', color: '224, 80, 80', icon: Thermometer, place: 'panel', unit: '°C' },
+    Temperature: { label: 'Température', color: '224, 80, 80', icon: Thermometer, place: 'panel', unit: '°C', lowAlertColor: '93, 182, 229' },
 };
 
 export function gaugeDisplay(id: string): GaugeDisplay {

@@ -8,6 +8,7 @@
 }
 
 .gauge {
+    --alert-color: var(--critical);
     display: flex;
     align-items: center;
     gap: 0.45rem;
@@ -52,7 +53,7 @@
 }
 
 .gauge.is-alert .gauge-icon {
-    color: rgb(var(--critical));
+    color: rgb(var(--alert-color));
 }
 
 .gauge.is-alert .gauge-icon,
@@ -84,7 +85,7 @@
 }
 
 .gauge.is-alert .gauge-number {
-    color: rgb(var(--critical));
+    color: rgb(var(--alert-color));
 }
 
 .health-panel {

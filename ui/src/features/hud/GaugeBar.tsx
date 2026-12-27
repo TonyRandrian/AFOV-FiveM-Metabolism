@@ -8,16 +8,17 @@ interface GaugeBarProps {
 }
 
 export function GaugeBar({ gauge, detailed = false }: GaugeBarProps) {
-    const { label, color, icon: Icon, hideWhenFull, unit } = gaugeDisplay(gauge.id);
+    const { label, color, icon: Icon, hideWhenFull, unit, lowAlertColor } = gaugeDisplay(gauge.id);
     const range = gauge.max - gauge.min;
     const percent = range > 0 ? Math.min(100, Math.max(0, ((gauge.value - gauge.min) / range) * 100)) : 0;
 
     const isAlert = gauge.status === 'Critical' || gauge.status === 'Depleted';
+    const isTooLow = percent < 50;
     const isHidden = !detailed && hideWhenFull && percent >= 100;
     const classes = ['gauge', detailed ? 'is-detailed' : '', isAlert ? 'is-alert' : '', isHidden ? 'is-hidden' : ''].join(' ');
 
     return (
-        <div className={classes} style={{ '--gauge-color': color } as CSSProperties}>
+        <div className={classes} style={{ '--gauge-color': color, '--alert-color': isTooLow ? lowAlertColor : undefined } as CSSProperties}>
             <span className="gauge-icon">
                 <Icon />
             </span>
