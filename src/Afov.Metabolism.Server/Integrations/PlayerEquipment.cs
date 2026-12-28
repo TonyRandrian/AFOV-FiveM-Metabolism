@@ -10,6 +10,7 @@ namespace Afov.Metabolism.Server.Integrations;
 internal sealed class PlayerEquipment
 {
     private const string CarriedKgKey = "metabolism:carriedKg";
+    private const string ClothingCelsiusKey = "metabolism:clothingCelsius";
 
     private readonly ActiveCharacters _characters;
     private readonly PlayerList _players;
@@ -33,6 +34,7 @@ internal sealed class PlayerEquipment
                 continue;
 
             character.Gauges.Get(_loadGaugeId).SetValue(ReadPositive(player, CarriedKgKey));
+            character.Wear(ReadPositive(player, ClothingCelsiusKey));
         }
     }
 

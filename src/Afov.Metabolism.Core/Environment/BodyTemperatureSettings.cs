@@ -12,6 +12,7 @@ public sealed class BodyTemperatureSettings
     public float ComfortMaxCelsius { get; }
     public float ColdSensitivity { get; }
     public float HeatSensitivity { get; }
+    public float ClothingHeatShare { get; }
     public float ResponseSeconds { get; }
 
 
@@ -22,6 +23,7 @@ public sealed class BodyTemperatureSettings
         float comfortMaxCelsius,
         float coldSensitivity,
         float heatSensitivity,
+        float clothingHeatShare,
         float responseSeconds)
     {
         GaugeId = Guard.NotBlank(gaugeId, nameof(gaugeId));
@@ -30,10 +32,14 @@ public sealed class BodyTemperatureSettings
         ComfortMaxCelsius = Guard.Finite(comfortMaxCelsius, nameof(comfortMaxCelsius));
         ColdSensitivity = Guard.NotNegative(coldSensitivity, nameof(coldSensitivity));
         HeatSensitivity = Guard.NotNegative(heatSensitivity, nameof(heatSensitivity));
+        ClothingHeatShare = Guard.NotNegative(clothingHeatShare, nameof(clothingHeatShare));
         ResponseSeconds = Guard.NotNegative(responseSeconds, nameof(responseSeconds));
 
         if (ComfortMinCelsius > ComfortMaxCelsius)
             throw new ArgumentException("Comfort min must not be above comfort max", nameof(comfortMinCelsius));
+
+        if (ClothingHeatShare > 1f)
+            throw new ArgumentOutOfRangeException(nameof(clothingHeatShare), clothingHeatShare, "Share must be between 0 and 1");
 
         if (ResponseSeconds == 0f)
             throw new ArgumentOutOfRangeException(nameof(responseSeconds), responseSeconds, "Response time must be above zero");

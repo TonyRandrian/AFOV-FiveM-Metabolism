@@ -24,19 +24,22 @@ public sealed class BodyTemperatureSystem : ISimulationSystem
             return;
 
         Gauge body = state.Gauges.Get(_settings.GaugeId);
-        float target = TargetFor(ambient);
+        float target = TargetFor(ambient, state.ClothingCelsius);
         float ratio = 1f - (float)Math.Exp(-context.DeltaSeconds / _settings.ResponseSeconds);
 
         body.SetValue(body.Value + (target - body.Value) * ratio);
     }
 
-    public float TargetFor(float ambientCelsius)
+    public float TargetFor(float ambientCelsius, float clothingCelsius)
     {
-        if (ambientCelsius < _settings.ComfortMinCelsius)
-            return _settings.NormalCelsius - (_settings.ComfortMinCelsius - ambientCelsius) * _settings.ColdSensitivity;
+        float feltInCold = ambientCelsius + clothingCelsius;
+        float feltInHeat = ambientCelsius + clothingCelsius * _settings.ClothingHeatShare;
 
-        if (ambientCelsius > _settings.ComfortMaxCelsius)
-            return _settings.NormalCelsius + (ambientCelsius - _settings.ComfortMaxCelsius) * _settings.HeatSensitivity;
+        if (feltInCold < _settings.ComfortMinCelsius)
+            return _settings.NormalCelsius - (_settings.ComfortMinCelsius - feltInCold) * _settings.ColdSensitivity;
+
+        if (feltInHeat > _settings.ComfortMaxCelsius)
+            return _settings.NormalCelsius + (feltInHeat - _settings.ComfortMaxCelsius) * _settings.HeatSensitivity;
 
         return _settings.NormalCelsius;
     }

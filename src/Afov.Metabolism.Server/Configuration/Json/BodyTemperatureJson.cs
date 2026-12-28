@@ -25,12 +25,22 @@ internal sealed class BodyTemperatureJson
     public float HeatSensitivity { get; set; }
 
     [JsonProperty(Required = Required.Always)]
+    public float ClothingHeatShare { get; set; }
+
+    [JsonProperty(Required = Required.Always)]
     public float ResponseSeconds { get; set; }
 
 
     public BodyTemperatureSettings ToSettings()
     {
         return new BodyTemperatureSettings(
-            GaugeId, NormalCelsius, ComfortMinCelsius, ComfortMaxCelsius, ColdSensitivity, HeatSensitivity, ResponseSeconds);
+            GaugeId, 
+            NormalCelsius, 
+            ComfortMinCelsius, 
+            ComfortMaxCelsius, 
+            ColdSensitivity, 
+            HeatSensitivity,
+            ClothingHeatShare,
+            ResponseSeconds);
     }
 }

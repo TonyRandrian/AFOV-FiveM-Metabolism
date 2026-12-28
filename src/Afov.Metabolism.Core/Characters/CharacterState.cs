@@ -9,12 +9,18 @@ public sealed class CharacterState
     public GaugeSet Gauges { get; }
     public BodyEffects Effects { get; } = new();
     public ActivityState Activity { get; } = new();
+    public float ClothingCelsius { get; private set; }
     public bool IsDead { get; private set; }
 
 
     public CharacterState(GaugeSet gauges)
     {
         Gauges = Guard.NotNull(gauges, nameof(gauges));
+    }
+
+    public void Wear(float clothingCelsius)
+    {
+        ClothingCelsius = Guard.NotNegative(clothingCelsius, nameof(clothingCelsius));
     }
 
     public void Die()
