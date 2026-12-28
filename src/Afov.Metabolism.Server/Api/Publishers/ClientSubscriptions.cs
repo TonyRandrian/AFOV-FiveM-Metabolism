@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 
-using Afov.Metabolism.Contracts.Events;
 using Afov.Metabolism.Core.Characters;
 using Afov.Metabolism.Core.Ports;
 using Afov.Metabolism.Core.Treatment;
@@ -31,12 +30,6 @@ public sealed class ClientSubscriptions
         _characters = characters ?? throw new ArgumentNullException(nameof(characters));
         _consumableTypes = consumableTypes ?? throw new ArgumentNullException(nameof(consumableTypes));
         _inventory = inventory ?? throw new ArgumentNullException(nameof(inventory));
-    }
-
-    public void Register(EventHandlerDictionary eventHandlers)
-    {
-        eventHandlers[SyncEvents.ClientReady] += new Action<Player>(Subscribe);
-        eventHandlers["playerDropped"] += new Action<string>(Unsubscribe);
     }
 
     public void PublishAll()
