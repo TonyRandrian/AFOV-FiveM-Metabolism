@@ -28,6 +28,7 @@ public sealed class MetabolismConfig
     public const string HealthGaugeId = "Health";
     public const string BladderGaugeId = "Bladder";
     public const string HygieneGaugeId = "Hygiene";
+    public const string LoadGaugeId = "Load";
     public IReadOnlyList<Consumable> Consumables { get; }
 
 
@@ -97,6 +98,7 @@ public sealed class MetabolismConfig
 
         EnsureGaugeExists(gaugeIds, BladderGaugeId, "Bladder accident");
         EnsureGaugeExists(gaugeIds, HygieneGaugeId, "Bladder accident");
+        EnsureGaugeExists(gaugeIds, LoadGaugeId, "Player equipment");
     }
 
     private static void EnsureGaugeExists(HashSet<string> gaugeIds, string gaugeId, string owner)

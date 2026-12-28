@@ -111,5 +111,13 @@
     "initialValue": 100,
     "lowerCriticalThreshold": 20,
     "lowThreshold": 60
+  },
+  {
+    "id": "Load",
+    "min": 0,
+    "max": 60,
+    "initialValue": 0,
+    "upperCriticalThreshold": 40,
+    "fillsUp": true
   }
 ]

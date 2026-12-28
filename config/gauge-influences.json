@@ -40,5 +40,13 @@
     "start": 1.0,
     "full": 0.0,
     "drainPerSecond": 20.0
+  },
+  {
+    "sourceGaugeId": "Load",
+    "targetGaugeId": "Stamina",
+    "start": 10.0,
+    "full": 40.0,
+    "drainPerSecond": 6.0,
+    "activity": "Sprinting"
   }
 ]

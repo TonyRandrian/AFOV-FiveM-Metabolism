@@ -26,6 +26,10 @@ public sealed class GaugeInfluencesSystem : ISimulationSystem
         for (int i = 0; i < _rules.Length; i++)
         {
             GaugeInfluenceRule rule = _rules[i];
+
+            if (!rule.AppliesTo(state))
+                continue;
+
             float source = state.Gauges.Get(rule.SourceGaugeId).Value;
             float drain = rule.DrainPerSecond.Resolve(source) * context.DeltaSeconds;
 

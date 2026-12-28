@@ -81,7 +81,10 @@ public sealed class ServerMain : BaseScript
         new GaugesDebugCommand(characters, Players).Register();
         new TreatmentDebugCommand(characters, Players, config.Consumables, inventory, treatment).Register();
 
-        Tick += new SimulationTicker(runner, new WeatherAmbientTemperature(GlobalState), clientSubscriptions).OnTickAsync;
+        WeatherAmbientTemperature ambientTemperature = new(GlobalState);
+        PlayerEquipment equipment = new(characters, Players, MetabolismConfig.LoadGaugeId);
+
+        Tick += new SimulationTicker(runner, ambientTemperature, equipment, clientSubscriptions).OnTickAsync;
 
         _logger.Info($"Started with {config.Gauges.Count} gauges and {pipeline.Systems.Count} simulation systems.");
     }

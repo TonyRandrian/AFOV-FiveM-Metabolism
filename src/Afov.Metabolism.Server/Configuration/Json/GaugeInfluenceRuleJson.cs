@@ -1,4 +1,5 @@
-﻿using Afov.Metabolism.Core.Effects;
+﻿using Afov.Metabolism.Core.Characters;
+using Afov.Metabolism.Core.Effects;
 
 using Newtonsoft.Json;
 
@@ -20,10 +21,15 @@ internal sealed class GaugeInfluenceRuleJson
 
     [JsonProperty(Required = Required.Always)]
     public float DrainPerSecond { get; set; }
+    public PlayerActivity Activity { get; set; }
 
 
     public GaugeInfluenceRule ToRule()
     {
-        return new GaugeInfluenceRule(SourceGaugeId, TargetGaugeId, new EffectRange(Start, Full, DrainPerSecond));
+        return new GaugeInfluenceRule(
+            SourceGaugeId, 
+            TargetGaugeId, 
+            new EffectRange(Start, Full, DrainPerSecond),
+            Activity);
     }
 }

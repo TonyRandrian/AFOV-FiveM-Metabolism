@@ -18,10 +18,6 @@ internal sealed class WeatherAmbientTemperature
 
     public float? ReadCelsius()
     {
-        object? raw = _globalState.Get(StateKey);
-
-        return raw is IConvertible
-            ? Convert.ToSingle(raw, CultureInfo.InvariantCulture)
-            : null;
+        return _globalState.ReadNumber(StateKey);
     }
 }

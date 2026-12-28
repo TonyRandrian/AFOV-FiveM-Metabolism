@@ -1,4 +1,4 @@
-import { Droplet, Footprints, Heart, Moon, Package, Sparkles, Thermometer, Toilet, Utensils, Wind, type LucideIcon } from 'lucide-react';
+import { Droplet, Footprints, Heart, Moon, Package, Sparkles, Thermometer, Toilet, Utensils, Wind, Weight, type LucideIcon } from 'lucide-react';
 import type { GaugeDto } from '../../shared/nui/messages';
 
 // 'status': always visible next to the minimap. 'panel': in the health panel (K).
@@ -25,6 +25,7 @@ const GAUGES: Record<string, GaugeDisplay> = {
     Hygiene: { label: 'Hygiène', color: '95, 201, 180', icon: Sparkles, place: 'panel' },
     Bladder: { label: 'Vessie', color: '194, 143, 84', icon: Toilet, place: 'panel' },
     Temperature: { label: 'Température', color: '224, 80, 80', icon: Thermometer, place: 'panel', unit: '°C', lowAlertColor: '93, 182, 229' },
+    Load: { label: 'Charge', color: '190, 190, 190', icon: Weight, place: 'panel', unit: ' kg' },
 };
 
 export function gaugeDisplay(id: string): GaugeDisplay {
