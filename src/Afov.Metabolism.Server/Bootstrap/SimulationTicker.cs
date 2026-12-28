@@ -16,7 +16,6 @@ internal sealed class SimulationTicker
 
     private readonly SimulationRunner _runner;
     private readonly WeatherAmbientTemperature _ambientTemperature;
-    private readonly PlayerEquipment _equipment;
     private readonly ClientSubscriptions _clientSubscriptions;
     private long _lastTickTime;
 
@@ -24,12 +23,10 @@ internal sealed class SimulationTicker
     public SimulationTicker(
         SimulationRunner runner,
         WeatherAmbientTemperature ambientTemperature,
-        PlayerEquipment equipment,
         ClientSubscriptions gaugesSubscriptions)
     {
         _runner = runner ?? throw new ArgumentNullException(nameof(runner));
         _ambientTemperature = ambientTemperature ?? throw new ArgumentNullException(nameof(ambientTemperature));
-        _equipment = equipment ?? throw new ArgumentNullException(nameof(equipment));
         _clientSubscriptions = gaugesSubscriptions ?? throw new ArgumentNullException(nameof(gaugesSubscriptions));
         _lastTickTime = API.GetGameTimer();
     }
@@ -41,8 +38,6 @@ internal sealed class SimulationTicker
         long now = API.GetGameTimer();
         float elapsedSeconds = Math.Max(0L, now - _lastTickTime) / 1000f;
         _lastTickTime = now;
-
-        _equipment.ReadAll();
 
         _runner.Tick(new TickContext(elapsedSeconds, _ambientTemperature.ReadCelsius()));
         _clientSubscriptions.PublishAll();

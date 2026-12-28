@@ -3,6 +3,7 @@
 using Afov.Metabolism.Contracts.Events;
 using Afov.Metabolism.Core.Characters;
 using Afov.Metabolism.Core.Vitals;
+using Afov.Metabolism.Server.Integrations;
 using Afov.Metabolism.Server.Networking;
 
 using CitizenFX.Core;
@@ -13,12 +14,17 @@ internal sealed class LifeController
 {
     private readonly ActiveCharacters _characters;
     private readonly string _healthGaugeId;
+    private readonly PlayerEquipment _equipment;
 
 
-    public LifeController(ActiveCharacters characters, string healthGaugeId)
+    public LifeController(
+        ActiveCharacters characters,
+        PlayerEquipment equipement,
+        string healthGaugeId)
     {
         _characters = characters ?? throw new ArgumentNullException(nameof(characters));
         _healthGaugeId = healthGaugeId ?? throw new ArgumentNullException(nameof(healthGaugeId));
+        _equipment = equipement ?? throw new ArgumentNullException(nameof(equipement));
     }
 
     public void Register(EventHandlerDictionary eventHandlers)
@@ -46,5 +52,6 @@ internal sealed class LifeController
             return;
 
         character.Revive();
+        _equipment.Read(player);
     }
 }

@@ -18,4 +18,14 @@ internal static class StateBagExtensions
 
         return float.IsNaN(value) || float.IsInfinity(value) ? null : value;
     }
+
+    internal static float? ToNumber(object? raw)
+    {
+        if (raw is not IConvertible || raw is string)
+            return null;
+
+        float value = Convert.ToSingle(raw, CultureInfo.InvariantCulture);
+
+        return float.IsNaN(value) || float.IsInfinity(value) ? null : value;
+    }
 }

@@ -1,9 +1,11 @@
 ﻿using System;
 
 using Afov.Metabolism.Core.Characters;
-using Afov.Metabolism.Server.Networking;
+
+using static CitizenFX.Core.Native.API;
 
 using CitizenFX.Core;
+using Afov.Metabolism.Server.Networking;
 
 namespace Afov.Metabolism.Server.Integrations;
 
@@ -24,22 +26,38 @@ internal sealed class PlayerEquipment
         _loadGaugeId = loadGaugeId ?? throw new ArgumentNullException(nameof(loadGaugeId));
     }
 
-    public void ReadAll()
+    public void Listen()
     {
-        foreach (Player player in _players)
-        {
-            CharacterState? character = _characters.Find(PlayerIdentity.CharacterIdOf(player));
-
-            if (character is null)
-                continue;
-
-            character.Gauges.Get(_loadGaugeId).SetValue(ReadPositive(player, CarriedKgKey));
-            character.Wear(ReadPositive(player, ClothingCelsiusKey));
-        }
+        AddStateBagChangeHandler(CarriedKgKey, null, new Action<string, string, object?>(OnChanged));
+        AddStateBagChangeHandler(ClothingCelsiusKey, null, new Action<string, string, object?>(OnChanged));
     }
 
-    private static float ReadPositive(Player player, string key)
+    public void Read(Player player)
     {
-        return Math.Max(0f, player.State.ReadNumber(key) ?? 0f);
+        Apply(player, CarriedKgKey, player.State.ReadNumber(CarriedKgKey));
+        Apply(player, ClothingCelsiusKey, player.State.ReadNumber(ClothingCelsiusKey));
+    }
+
+    private void OnChanged(string bagName, string key, object? value)
+    {
+        int playerId = GetPlayerFromStateBagName(bagName);
+
+        if (playerId != 0)
+            Apply(_players[playerId], key, StateBagExtensions.ToNumber(value));
+    }
+
+    private void Apply(Player player, string key, float? number)
+    {
+        CharacterState? character = _characters.Find(PlayerIdentity.CharacterIdOf(player));
+
+        if (character is null)
+            return;
+
+        float value = Math.Max(0f, number ?? 0f);
+
+        if (key == CarriedKgKey)
+            character.Gauges.Get(_loadGaugeId).SetValue(value);
+        else
+            character.Wear(value);
     }
 }

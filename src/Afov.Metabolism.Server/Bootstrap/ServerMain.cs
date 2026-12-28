@@ -69,13 +69,16 @@ public sealed class ServerMain : BaseScript
         TreatmentApplier treatment = new(config.Consumables, zones, inventory, MetabolismConfig.HealthGaugeId);
         ClientSubscriptions clientSubscriptions = new(characters, config.Consumables, inventory);
 
-        ConnectionController connection = new(characters, clientSubscriptions, _logger);
+        PlayerEquipment equipment = new(characters, Players, MetabolismConfig.LoadGaugeId);
+        equipment.Listen();
+
+        ConnectionController connection = new(characters, clientSubscriptions, equipment, _logger);
         connection.JoinAlreadyConnected(Players);
 
         connection.Register(EventHandlers);
         new ActivityController(characters).Register(EventHandlers);
         new DamageController(characters, damage).Register(EventHandlers);
-        new LifeController(characters, MetabolismConfig.HealthGaugeId).Register(EventHandlers);
+        new LifeController(characters, equipment, MetabolismConfig.HealthGaugeId).Register(EventHandlers);
         new TreatmentController(characters, treatment, clientSubscriptions).Register(EventHandlers);
         new PublicApiController(characters, Players, _logger).Register(EventHandlers);
 
@@ -83,9 +86,8 @@ public sealed class ServerMain : BaseScript
         new TreatmentDebugCommand(characters, Players, config.Consumables, inventory, treatment).Register();
 
         WeatherAmbientTemperature ambientTemperature = new(GlobalState);
-        PlayerEquipment equipment = new(characters, Players, MetabolismConfig.LoadGaugeId);
 
-        Tick += new SimulationTicker(runner, ambientTemperature, equipment, clientSubscriptions).OnTickAsync;
+        Tick += new SimulationTicker(runner, ambientTemperature, clientSubscriptions).OnTickAsync;
 
         _logger.Info($"Started with {config.Gauges.Count} gauges and {pipeline.Systems.Count} simulation systems.");
     }
