@@ -41,6 +41,8 @@ public sealed class ActiveCharacters
         if (!_characters.TryGetValue(characterId, out CharacterState? state))
             return false;
 
+        state.GaugeChanges.StopEndless();
+
         _repository.Save(characterId, state);
         _characters.Remove(characterId);
 

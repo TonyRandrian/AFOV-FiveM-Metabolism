@@ -6,6 +6,7 @@ using Afov.Metabolism.Core.Effects;
 using Afov.Metabolism.Core.Environment;
 using Afov.Metabolism.Core.Exertion;
 using Afov.Metabolism.Core.Health;
+using Afov.Metabolism.Core.Modifiers;
 using Afov.Metabolism.Core.Needs;
 using Afov.Metabolism.Core.Simulation;
 using Afov.Metabolism.Core.Treatment;
@@ -48,6 +49,7 @@ public sealed class ServerMain : BaseScript
         SimulationPipeline pipeline = new(
         [
             new NeedsSystem(config.NeedRates),
+            new GaugeChangesSystem(),
             new ActivityGaugesSystem(config.ActivityGauges),
             new BodyTemperatureSystem(config.BodyTemperature),
             new GaugeInfluencesSystem(config.GaugeInfluences),
@@ -77,6 +79,8 @@ public sealed class ServerMain : BaseScript
 
         TreatmentApplier treatment = new(config.Consumables, zones, inventory, MetabolismConfig.HealthGaugeId);
         new TreatmentEvents(characters, treatment, clientSubscriptions).Register(EventHandlers);
+
+        new PublicApiEvents(characters, Players, _logger).Register(EventHandlers);
 
         new GaugesDebugCommand(characters, Players).Register();
         new TreatmentDebugCommand(characters, Players, config.Consumables, inventory, treatment).Register();

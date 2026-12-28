@@ -36,6 +36,11 @@ public sealed class Gauge
         Value = Clamp(Value + amount);
     }
 
+    public void Add(float amount)
+    {
+        SetValue(Value + amount);
+    }
+
     public void SetValue(float value)
     {
         Guard.Finite(value, nameof(value));
