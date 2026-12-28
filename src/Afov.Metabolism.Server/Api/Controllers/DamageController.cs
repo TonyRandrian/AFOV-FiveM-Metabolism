@@ -7,15 +7,15 @@ using Afov.Metabolism.Server.Networking;
 
 using CitizenFX.Core;
 
-namespace Afov.Metabolism.Server.Api.Events;
+namespace Afov.Metabolism.Server.Api.Controllers;
 
-internal sealed class DamageEvents
+internal sealed class DamageController
 {
     private readonly ActiveCharacters _characters;
     private readonly DamageApplier _damage;
 
 
-    public DamageEvents(ActiveCharacters characters, DamageApplier damage)
+    public DamageController(ActiveCharacters characters, DamageApplier damage)
     {
         _characters = characters ?? throw new ArgumentNullException(nameof(characters));
         _damage = damage ?? throw new ArgumentNullException(nameof(damage));

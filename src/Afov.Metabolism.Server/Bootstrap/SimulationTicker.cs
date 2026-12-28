@@ -2,7 +2,7 @@
 using System.Threading.Tasks;
 
 using Afov.Metabolism.Core.Simulation;
-using Afov.Metabolism.Server.Api.Events;
+using Afov.Metabolism.Server.Api.Publishers;
 using Afov.Metabolism.Server.Integrations;
 
 using CitizenFX.Core;

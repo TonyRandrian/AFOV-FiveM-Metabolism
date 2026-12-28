@@ -1,27 +1,36 @@
 ﻿using System;
 
+using Afov.Metabolism.Contracts.Events;
 using Afov.Metabolism.Core.Characters;
 using Afov.Metabolism.Core.Common;
+using Afov.Metabolism.Server.Api.Publishers;
+using Afov.Metabolism.Server.Networking;
 
 using CitizenFX.Core;
 
-namespace Afov.Metabolism.Server.Networking;
+namespace Afov.Metabolism.Server.Api.Controllers;
 
-public sealed class PlayerConnectionEvents
+public sealed class ConnectionController
 {
     private readonly ActiveCharacters _characters;
+    private readonly ClientSubscriptions _clientSubscriptions;
     private readonly ILogger _logger;
 
 
-    public PlayerConnectionEvents(ActiveCharacters characters, ILogger logger)
+    public ConnectionController(
+        ActiveCharacters characters,
+        ClientSubscriptions clientSubscriptions,
+        ILogger logger)
     {
         _characters = characters ?? throw new ArgumentNullException(nameof(characters));
+        _clientSubscriptions = clientSubscriptions ?? throw new ArgumentNullException(nameof(clientSubscriptions));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
     public void Register(EventHandlerDictionary eventHandlers)
     {
         eventHandlers["playerJoining"] += new Action<Player, string>(OnPlayerJoining);
+        eventHandlers[SyncEvents.ClientReady] += new Action<Player>(OnClientReady);
         eventHandlers["playerDropped"] += new Action<Player, string>(OnPlayerDropped);
     }
 
@@ -29,6 +38,11 @@ public sealed class PlayerConnectionEvents
     {
         foreach (Player player in players)
             Join(player);
+    }
+
+    private void OnClientReady([FromSource] Player player)
+    {
+        _clientSubscriptions.Subscribe(player);
     }
 
     private void OnPlayerJoining([FromSource] Player player, string oldId)
@@ -39,6 +53,8 @@ public sealed class PlayerConnectionEvents
     private void OnPlayerDropped([FromSource] Player player, string reason)
     {
         string characterId = PlayerIdentity.CharacterIdOf(player);
+
+        _clientSubscriptions.Unsubscribe(characterId);
 
         if (_characters.Leave(characterId))
             _logger.Info($"{player.Name} left ({reason}), character saved");

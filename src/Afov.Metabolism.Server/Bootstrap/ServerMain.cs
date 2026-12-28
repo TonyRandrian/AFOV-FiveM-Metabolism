@@ -11,12 +11,12 @@ using Afov.Metabolism.Core.Needs;
 using Afov.Metabolism.Core.Simulation;
 using Afov.Metabolism.Core.Treatment;
 using Afov.Metabolism.Server.Api.Commands;
-using Afov.Metabolism.Server.Api.Events;
+using Afov.Metabolism.Server.Api.Controllers;
+using Afov.Metabolism.Server.Api.Publishers;
 using Afov.Metabolism.Server.Configuration;
 using Afov.Metabolism.Server.Configuration.Sources;
 using Afov.Metabolism.Server.Integrations;
 using Afov.Metabolism.Server.Logging;
-using Afov.Metabolism.Server.Networking;
 using Afov.Metabolism.Server.Persistence;
 
 using CitizenFX.Core;
@@ -63,24 +63,21 @@ public sealed class ServerMain : BaseScript
         ActiveCharacters characters = new(new InMemoryCharacterRepository(), new CharacterFactory(config.Gauges));
         SimulationRunner runner = new(characters, pipeline, _logger);
 
-        PlayerConnectionEvents connections = new(characters, _logger);
-        connections.Register(EventHandlers);
-        connections.JoinAlreadyConnected(Players);
-
         InMemoryInventory inventory = new();
-        ClientSubscriptions clientSubscriptions = new(characters, config.Consumables, inventory);
-        clientSubscriptions.Register(EventHandlers);
-        new ActivityEvents(characters).Register(EventHandlers);
-        new LifeEvents(characters, MetabolismConfig.HealthGaugeId).Register(EventHandlers);
-
         BodyZoneMap zones = new(config.BodyZones);
         DamageApplier damage = new(config.DamageSources, zones, MetabolismConfig.HealthGaugeId);
-        new DamageEvents(characters, damage).Register(EventHandlers);
-
         TreatmentApplier treatment = new(config.Consumables, zones, inventory, MetabolismConfig.HealthGaugeId);
-        new TreatmentEvents(characters, treatment, clientSubscriptions).Register(EventHandlers);
+        ClientSubscriptions clientSubscriptions = new(characters, config.Consumables, inventory);
 
-        new PublicApiEvents(characters, Players, _logger).Register(EventHandlers);
+        ConnectionController connection = new(characters, clientSubscriptions, _logger);
+        connection.JoinAlreadyConnected(Players);
+
+        connection.Register(EventHandlers);
+        new ActivityController(characters).Register(EventHandlers);
+        new DamageController(characters, damage).Register(EventHandlers);
+        new LifeController(characters, MetabolismConfig.HealthGaugeId).Register(EventHandlers);
+        new TreatmentController(characters, treatment, clientSubscriptions).Register(EventHandlers);
+        new PublicApiController(characters, Players, _logger).Register(EventHandlers);
 
         new GaugesDebugCommand(characters, Players).Register();
         new TreatmentDebugCommand(characters, Players, config.Consumables, inventory, treatment).Register();

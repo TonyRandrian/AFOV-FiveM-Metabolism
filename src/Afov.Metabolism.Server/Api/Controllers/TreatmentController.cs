@@ -3,20 +3,21 @@
 using Afov.Metabolism.Contracts.Events;
 using Afov.Metabolism.Core.Characters;
 using Afov.Metabolism.Core.Treatment;
+using Afov.Metabolism.Server.Api.Publishers;
 using Afov.Metabolism.Server.Networking;
 
 using CitizenFX.Core;
 
-namespace Afov.Metabolism.Server.Api.Events;
+namespace Afov.Metabolism.Server.Api.Controllers;
 
-internal sealed class TreatmentEvents
+internal sealed class TreatmentController
 {
     private readonly ActiveCharacters _characters;
     private readonly TreatmentApplier _treatment;
     private readonly ClientSubscriptions _clientSubscriptions;
 
 
-    public TreatmentEvents(
+    public TreatmentController(
         ActiveCharacters characters, 
         TreatmentApplier treatment, 
         ClientSubscriptions clientSubscriptions)

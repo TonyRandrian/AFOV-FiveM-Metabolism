@@ -7,15 +7,15 @@ using Afov.Metabolism.Server.Networking;
 
 using CitizenFX.Core;
 
-namespace Afov.Metabolism.Server.Api.Events;
+namespace Afov.Metabolism.Server.Api.Controllers;
 
-internal sealed class LifeEvents
+internal sealed class LifeController
 {
     private readonly ActiveCharacters _characters;
     private readonly string _healthGaugeId;
 
 
-    public LifeEvents(ActiveCharacters characters, string healthGaugeId)
+    public LifeController(ActiveCharacters characters, string healthGaugeId)
     {
         _characters = characters ?? throw new ArgumentNullException(nameof(characters));
         _healthGaugeId = healthGaugeId ?? throw new ArgumentNullException(nameof(healthGaugeId));

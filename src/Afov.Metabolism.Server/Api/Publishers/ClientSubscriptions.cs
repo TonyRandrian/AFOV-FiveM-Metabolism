@@ -5,14 +5,13 @@ using Afov.Metabolism.Contracts.Events;
 using Afov.Metabolism.Core.Characters;
 using Afov.Metabolism.Core.Ports;
 using Afov.Metabolism.Core.Treatment;
-using Afov.Metabolism.Server.Api.Publishers;
 using Afov.Metabolism.Server.Networking;
 
 using CitizenFX.Core;
 
-namespace Afov.Metabolism.Server.Api.Events;
+namespace Afov.Metabolism.Server.Api.Publishers;
 
-internal sealed class ClientSubscriptions
+public sealed class ClientSubscriptions
 {
     private readonly ActiveCharacters _characters;
     private readonly IReadOnlyList<Consumable> _consumableTypes;
@@ -36,8 +35,8 @@ internal sealed class ClientSubscriptions
 
     public void Register(EventHandlerDictionary eventHandlers)
     {
-        eventHandlers[SyncEvents.ClientReady] += new Action<Player>(OnClientReady);
-        eventHandlers["playerDropped"] += new Action<Player, string>(OnPlayerDropped);
+        eventHandlers[SyncEvents.ClientReady] += new Action<Player>(Subscribe);
+        eventHandlers["playerDropped"] += new Action<string>(Unsubscribe);
     }
 
     public void PublishAll()
@@ -46,7 +45,7 @@ internal sealed class ClientSubscriptions
             Publish(characterId);
     }
 
-    private void OnClientReady([FromSource] Player player)
+    public void Subscribe(Player player)
     {
         string characterId = PlayerIdentity.CharacterIdOf(player);
 
@@ -58,10 +57,8 @@ internal sealed class ClientSubscriptions
         Publish(characterId);
     }
 
-    private void OnPlayerDropped([FromSource] Player player, string reason)
+    public void Unsubscribe(string characterId)
     {
-        string characterId = PlayerIdentity.CharacterIdOf(player);
-
         _gauges.Remove(characterId);
         _effects.Remove(characterId);
         _life.Remove(characterId);

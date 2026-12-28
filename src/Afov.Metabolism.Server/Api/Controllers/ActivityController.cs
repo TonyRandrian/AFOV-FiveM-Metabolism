@@ -6,14 +6,14 @@ using Afov.Metabolism.Server.Networking;
 
 using CitizenFX.Core;
 
-namespace Afov.Metabolism.Server.Api.Events;
+namespace Afov.Metabolism.Server.Api.Controllers;
 
-internal sealed class ActivityEvents
+internal sealed class ActivityController
 {
     private readonly ActiveCharacters _characters;
 
 
-    public ActivityEvents(ActiveCharacters characters)
+    public ActivityController(ActiveCharacters characters)
     {
         _characters = characters ?? throw new ArgumentNullException(nameof(characters));
     }

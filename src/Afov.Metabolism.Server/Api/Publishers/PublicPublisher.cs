@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-using Afov.Metabolism.Contracts;
+using Afov.Metabolism.Contracts.Events;
 using Afov.Metabolism.Core.Characters;
 using Afov.Metabolism.Core.Vitals;
 

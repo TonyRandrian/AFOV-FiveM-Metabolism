@@ -1,6 +1,6 @@
 ﻿using System;
 
-using Afov.Metabolism.Contracts;
+using Afov.Metabolism.Contracts.Events;
 using Afov.Metabolism.Core.Characters;
 using Afov.Metabolism.Core.Common;
 using Afov.Metabolism.Core.Modifiers;
@@ -9,16 +9,16 @@ using Afov.Metabolism.Server.Networking;
 
 using CitizenFX.Core;
 
-namespace Afov.Metabolism.Server.Api.Events;
+namespace Afov.Metabolism.Server.Api.Controllers;
 
-internal sealed class PublicApiEvents
+internal sealed class PublicApiController
 {
     private readonly ActiveCharacters _characters;
     private readonly PlayerList _players;
     private readonly ILogger _logger;
 
 
-    public PublicApiEvents(ActiveCharacters characters, PlayerList players, ILogger logger)
+    public PublicApiController(ActiveCharacters characters, PlayerList players, ILogger logger)
     {
         _characters = characters ?? throw new ArgumentNullException(nameof(characters));
         _players = players ?? throw new ArgumentNullException(nameof(players));
