@@ -15,6 +15,8 @@ internal sealed class BodyAnimationActuator
 {
     private const int IntervalMilliseconds = 100;
     private const int NoPed = 0;
+    private const int GetUpRagdollMilliseconds = 500;
+    private const int GroundFlags = AnimationClip.NotInterruptible | AnimationClip.OverPlayerActions;
 
     private AnimationClip[] _clips = [];
     private bool _loopLastClip;
@@ -30,7 +32,6 @@ internal sealed class BodyAnimationActuator
     public void SetAnimation(IEnumerable<string> clipPaths, bool loopLastClip, float intervalSeconds)
     {
         AnimationClip[] clips = [.. clipPaths.Select(path => new AnimationClip(path))];
-        bool hasSameClips = HasSameClips(clips);
         bool staysOnGround = IsOnGround && loopLastClip;
 
         _loopLastClip = loopLastClip;
@@ -41,8 +42,10 @@ internal sealed class BodyAnimationActuator
 
         if (!staysOnGround)
         {
-            Stop(PlayerPedId());
-            LeaveGround();
+            if (IsOnGround)
+                GetUp();
+            else
+                Stop(PlayerPedId());
         }
 
         _clips = clips;
@@ -71,8 +74,11 @@ internal sealed class BodyAnimationActuator
 
         int ped = PlayerPedId();
 
-        if (ped != _groundedPed || IsEntityDead(ped))
+        if (IsOnGround && (ped != _groundedPed || !AnimationPlayer.CanLieDown(ped)))
+        {
+            Stop(ped);
             LeaveGround();
+        }
 
         if (_clips.Length == 0)
             return;
@@ -80,9 +86,15 @@ internal sealed class BodyAnimationActuator
         if (_loopLastClip && IsPedGettingUp(ped))
             SkipToLastClip();
 
-        if (GetGameTimer() >= Math.Max(_nextPlayTime, _loopLastClip ? 0 : _pausedUntil)
-            && AnimationPlayer.IsSafeToPlay(ped))
+        if (GetGameTimer() >= _nextPlayTime && CanPlay(ped))
             await PlayNextClipAsync(ped);
+    }
+
+    private bool CanPlay(int ped)
+    {
+        return _loopLastClip
+            ? AnimationPlayer.CanLieDown(ped)
+            : AnimationPlayer.IsSafeToPlay(ped) && GetGameTimer() >= _pausedUntil;
     }
 
     private async Task PlayNextClipAsync(int ped)
@@ -102,14 +114,14 @@ internal sealed class BodyAnimationActuator
         if (_loopLastClip)
             KeepOnGround(ped);
 
-        if (isLooped)
-        {
-            clip.Play(ped, AnimationClip.Loop | AnimationClip.NotInterruptible);
-            return;
-        }
+        int playback = isLooped ? AnimationClip.Loop
+            : isLastClip ? AnimationClip.PlayOnce
+            : AnimationClip.HoldLastFrame;
 
-        int playback = isLastClip ? AnimationClip.PlayOnce : AnimationClip.HoldLastFrame;
-        clip.Play(ped, isLastClip ? playback | AnimationClip.NotInterruptible : playback);
+        clip.Play(ped, _loopLastClip ? playback | GroundFlags : playback);
+
+        if (isLooped)
+            return;
 
         _nextClip = isLastClip ? 0 : _nextClip + 1;
         _nextPlayTime = GetGameTimer() + clip.DurationMilliseconds + (isLastClip ? _repeatMilliseconds : 0);
@@ -119,6 +131,15 @@ internal sealed class BodyAnimationActuator
     {
         SetPedCanRagdoll(ped, false);
         _groundedPed = ped;
+    }
+
+    private void GetUp()
+    {
+        int ped = _groundedPed;
+
+        LeaveGround();
+        SetPedToRagdoll(ped, GetUpRagdollMilliseconds, GetUpRagdollMilliseconds, 0, true, true, false);
+        Stop(ped);
     }
 
     private void SkipToLastClip()

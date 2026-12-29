@@ -10,6 +10,7 @@ internal sealed class AnimationClip
     public const int Loop = 1;
     public const int HoldLastFrame = 2;
     public const int NotInterruptible = 8;
+    public const int OverPlayerActions = 32;
 
     private const char PathSeparator = '/';
     private const int AnyTask = 3;

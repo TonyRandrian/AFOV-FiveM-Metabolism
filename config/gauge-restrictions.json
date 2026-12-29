@@ -67,7 +67,7 @@
   {
     "gaugeId": "Head",
     "minState": "Depleted",
-    "restrictions": "NoSprint, NoJump, NoWalk, NoFire, NoMelee, NoAim"
+    "restrictions": "NoSprint, NoJump, NoWalk, NoMelee"
   },
   {
     "gaugeId": "Load",

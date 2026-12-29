@@ -1,6 +1,8 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 
 using CitizenFX.Core;
+
 using static CitizenFX.Core.Native.API;
 
 namespace Afov.Metabolism.Client.Animations;
@@ -27,12 +29,18 @@ internal static class AnimationPlayer
 
     public static bool IsSafeToPlay(int ped)
     {
+        return CanLieDown(ped)
+            && !IsPedGettingUp(ped)
+            && !IsPlayerFreeAiming(PlayerId());
+    }
+
+    internal static bool CanLieDown(int ped)
+    {
         return !IsPedInAnyVehicle(ped, false)
             && !IsPedFalling(ped)
             && !IsPedRagdoll(ped)
             && !IsPedClimbing(ped)
             && !IsPedSwimming(ped)
-            && !IsEntityDead(ped)
-            && !IsPlayerFreeAiming(PlayerId());
+            && !IsEntityDead(ped);
     }
 }

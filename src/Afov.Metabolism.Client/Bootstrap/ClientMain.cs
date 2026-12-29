@@ -21,12 +21,12 @@ public sealed class ClientMain : BaseScript
         ScreenBlurActuator screenBlur = new();
         MovementSpeedActuator movementSpeed = new();
         FlyActuator flies = new(Players);
-        ControlRestrictionActuator controls = new();
         WalkStyleActuator walkStyle = new();
         ActivitySensor activity = new();
         LifeSensor life = new();
         DamageSensor damage = new();
         BodyAnimationActuator animation = new();
+        ControlRestrictionActuator controls = new(animation);
         DeathActuator death = new(animation);
         BladderAccidentActuator accident = new(animation);
 

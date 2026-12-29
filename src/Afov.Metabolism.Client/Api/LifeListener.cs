@@ -27,7 +27,7 @@ internal sealed class LifeListener
 
     private void OnCharacterDied()
     {
-        _death.RequestDeath();
+        _death.Kill();
     }
 
     private void OnBladderAccident(int serverId)
