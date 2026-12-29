@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 using Afov.Metabolism.Contracts.Events;
+using Afov.Metabolism.Contracts.States;
 using Afov.Metabolism.Core.Effects;
 
 using CitizenFX.Core;
@@ -20,7 +21,7 @@ internal sealed class EffectsPublisher
     private float _lastShiver;
     private float _lastBlur;
     private float _lastSpeedMultiplier;
-    private float _lastFlies;
+    private float? _lastFlies;
     private float _lastDrowsiness;
     private bool _hasPublishedAnimations;
     private string? _lastWalkStyle;
@@ -37,6 +38,7 @@ internal sealed class EffectsPublisher
     public void Publish(BodyEffects effects)
     {
         PublishIntensities(effects);
+        PublishFlies(effects.Flies);
         PublishAnimations(effects);
         PublishRestrictions(effects);
     }
@@ -46,14 +48,12 @@ internal sealed class EffectsPublisher
         float shiver = Round(effects.Shiver);
         float blur = Round(effects.Blur);
         float speedMultiplier = Round(effects.SpeedMultiplier);
-        float flies = Round(effects.Flies);
         float drowsiness = Round(effects.Drowsiness);
 
         if (_hasPublishedIntensities
             && shiver == _lastShiver
             && blur == _lastBlur
             && speedMultiplier == _lastSpeedMultiplier
-            && flies == _lastFlies
             && drowsiness == _lastDrowsiness)
             return;
 
@@ -61,10 +61,9 @@ internal sealed class EffectsPublisher
         _lastShiver = shiver;
         _lastBlur = blur;
         _lastSpeedMultiplier = speedMultiplier;
-        _lastFlies = flies;
         _lastDrowsiness = drowsiness;
 
-        _player.TriggerEvent(SyncEvents.EffectsUpdated, shiver, blur, speedMultiplier, flies, drowsiness);
+        _player.TriggerEvent(SyncEvents.EffectsUpdated, shiver, blur, speedMultiplier, drowsiness);
     }
 
     private void PublishAnimations(BodyEffects effects)
@@ -104,6 +103,17 @@ internal sealed class EffectsPublisher
         return [.. AllRestrictions
             .Where(restriction => (restrictions & restriction) != 0)
             .Select(restriction => restriction.ToString())];
+    }
+
+    private void PublishFlies(float intensity)
+    {
+        float flies = Round(intensity);
+
+        if (flies == _lastFlies)
+            return;
+
+        _lastFlies = flies;
+        _player.State.Set(PlayerStates.Flies, flies, true);
     }
 
     private static float Round(float value)

@@ -1,114 +1,91 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 using System.Threading.Tasks;
 
+using Afov.Metabolism.Contracts.States;
+
 using CitizenFX.Core;
-using CitizenFX.Core.Native;
+
+using static CitizenFX.Core.Native.API;
 
 namespace Afov.Metabolism.Client.Actuators;
 
 internal sealed class FlyActuator
 {
     private const int IntervalMilliseconds = 500;
-    private const string ParticleAsset = "core";
-    private const string ParticleEffect = "ent_amb_fly_swarm";
-    private const int LoadAttempts = 100;
-    private const int LoadAttemptDelayMilliseconds = 10;
-    private const float BaseScale = 0.8f;
-    private const float ExtraScale = 0.5f;
 
-    private static readonly float[] SwarmMinIntensities = [0f, 0f, 0.2f, 0.35f, 0.5f, 0.65f, 0.8f, 0.9f];
-
-    private static readonly Vector3[] SwarmOffsets =
-        [
-            new(0f, 0f, 0.7f),
-            new(0.2f, 0.1f, 0.5f),
-            new(-0.2f, 0.1f, 0.5f),
-            new(0f, -0.2f, 0.4f),
-            new(0.25f, -0.1f, 0.2f),
-            new(-0.25f, -0.1f, 0.2f),
-            new(0f, 0.2f, 0.2f),
-            new(0f, 0f, 0.9f),
-        ];
-
-    private readonly int[] _handles = new int[SwarmOffsets.Length];
-    private float _intensity;
-    private int _ped;
+    private readonly PlayerList _players;
+    private readonly Dictionary<int, FlySwarm> _swarms = [];
 
 
-    public void SetIntensity(float intensity)
+    public FlyActuator(PlayerList players)
     {
-        _intensity = Math.Max(0f, Math.Min(1f, intensity));
+        _players = players ?? throw new ArgumentNullException(nameof(players));
     }
 
     public async Task OnTickAsync()
     {
         await BaseScript.Delay(IntervalMilliseconds);
 
-        int ped = API.PlayerPedId();
+        Dictionary<int, float> intensities = ReadIntensitiesByPed();
 
-        if (ped != _ped)
-        {
-            StopAll();
-            _ped = ped;
-        }
+        RemoveSwarmsExcept(intensities.Keys);
 
-        if (_intensity <= 0f || API.IsEntityDead(ped))
-        {
-            StopAll();
-            return;
-        }
-
-        if (!await LoadAssetAsync())
+        if (intensities.Count == 0 || !await FlySwarm.LoadAsync())
             return;
 
-        float scale = BaseScale + ExtraScale * _intensity;
-
-        for (int i = 0; i < SwarmOffsets.Length; i++)
-            UpdateSwarm(i, ped, scale);
-    }
-
-    private void UpdateSwarm(int index, int ped, float scale)
-    {
-        bool wanted = _intensity > SwarmMinIntensities[index];
-        bool running = _handles[index] != 0 && API.DoesParticleFxLoopedExist(_handles[index]);
-
-        if (wanted && !running)
+        foreach (KeyValuePair<int, float> intensity in intensities)
         {
-            Vector3 offset = SwarmOffsets[index];
+            if (!_swarms.TryGetValue(intensity.Key, out FlySwarm? swarm))
+            {
+                swarm = new FlySwarm(intensity.Key);
+                _swarms[intensity.Key] = swarm;
+            }
 
-            API.UseParticleFxAsset(ParticleAsset);
-            _handles[index] = API.StartNetworkedParticleFxLoopedOnEntity(
-                ParticleEffect, ped, offset.X, offset.Y, offset.Z, 0f, 0f, 0f, scale, false, false, false);
-        }
-        else if (!wanted && running)
-        {
-            API.StopParticleFxLooped(_handles[index], false);
-            _handles[index] = 0;
-        }
-        else if (running)
-        {
-            API.SetParticleFxLoopedScale(_handles[index], scale);
+            swarm.Show(intensity.Value);
         }
     }
 
-    private void StopAll()
+    private Dictionary<int, float> ReadIntensitiesByPed()
     {
-        for (int i = 0; i < _handles.Length; i++)
-        {
-            if (_handles[i] != 0 && API.DoesParticleFxLoopedExist(_handles[i]))
-                API.StopParticleFxLooped(_handles[i], false);
+        Dictionary<int, float> intensities = [];
+        Vector3 camera = GetGameplayCamCoord();
 
-            _handles[i] = 0;
+        foreach (Player player in _players)
+        {
+            float intensity = ReadIntensity(player);
+            int ped = GetPlayerPed(player.Handle);
+
+            if (intensity > 0f && DoesEntityExist(ped) &&
+                !IsEntityDead(ped) && IsVisibleFrom(camera, ped))
+                intensities[ped] = intensity;
         }
+
+        return intensities;
     }
 
-    private async Task<bool> LoadAssetAsync()
+    private bool IsVisibleFrom(Vector3 camera, int ped)
     {
-        API.RequestNamedPtfxAsset(ParticleAsset);
+        return Vector3.Distance(camera, GetEntityCoords(ped, true))
+            <= FlySwarm.VisibleDistance;
+    }
 
-        for (int attempt = 0; attempt < LoadAttempts && !API.HasNamedPtfxAssetLoaded(ParticleAsset); attempt++)
-            await BaseScript.Delay(LoadAttemptDelayMilliseconds);
+    private float ReadIntensity(Player player)
+    {
+        object? intensity = player.State.Get(PlayerStates.Flies);
 
-        return API.HasNamedPtfxAssetLoaded(ParticleAsset);
+        return intensity is IConvertible and not string ?
+            Convert.ToSingle(intensity, CultureInfo.InvariantCulture) : 0f;
+    }
+
+    private void RemoveSwarmsExcept(ICollection<int> peds)
+    {
+        foreach (int ped in _swarms.Keys.Where(ped => !peds.Contains(ped)).ToArray())
+        {
+            _swarms[ped].Stop();
+            _swarms.Remove(ped);
+        }
     }
 }
