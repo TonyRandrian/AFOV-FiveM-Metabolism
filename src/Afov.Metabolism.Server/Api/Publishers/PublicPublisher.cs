@@ -11,26 +11,41 @@ namespace Afov.Metabolism.Server.Api.Publishers;
 
 internal sealed class PublicPublisher
 {
+    private const string IsDeadKey = "metabolism:isDead";
+
+    private readonly Player _player;
     private readonly int _playerId;
     private readonly Dictionary<string, GaugeState> _lastStates = [with(StringComparer.OrdinalIgnoreCase)];
-    private bool _wasDead;
+    private bool? _wasDead;
 
 
     public PublicPublisher(Player player)
     {
+        _player = player ?? throw new ArgumentNullException(nameof(player));
         _playerId = int.Parse((player ?? 
             throw new ArgumentNullException(nameof(player))).Handle);
     }
 
     public void Publish(CharacterState character)
     {
-        if (character.IsDead && !_wasDead)
-            BaseScript.TriggerEvent(PublicEvents.Died, _playerId);
-
-        _wasDead = character.IsDead;
+        PublishLife(character.IsDead);
 
         foreach (Gauge gauge in character.Gauges.All)
             PublishState(gauge);
+    }
+
+    private void PublishLife(bool isDead)
+    {
+        if (isDead == _wasDead)
+            return;
+
+        bool isKnown = _wasDead is not null;
+        _wasDead = isDead;
+
+        _player.State.Set(IsDeadKey, isDead, true);
+
+        if (isKnown && isDead)
+            BaseScript.TriggerEvent(PublicEvents.Died, _playerId);
     }
 
     private void PublishState(Gauge gauge)
