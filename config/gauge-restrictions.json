@@ -32,7 +32,7 @@
   {
     "gaugeId": "Torso",
     "minState": "Depleted",
-    "restrictions": "NoJump, NoJump, NoWalk, NoMelee"
+    "restrictions": "NoAim, NoFire"
   },
   {
     "gaugeId": "LeftArm",
@@ -67,7 +67,7 @@
   {
     "gaugeId": "Head",
     "minState": "Depleted",
-    "restrictions": "NoSprint, NoJump, NoWalk, NoMelee"
+    "restrictions": "NoAim, NoFire"
   },
   {
     "gaugeId": "Load",

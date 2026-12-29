@@ -44,15 +44,6 @@
     "gaugeId": "Head",
     "minState": "Critical",
     "animationClips": [
-      "amb@world_human_bum_standing@drunk@idle_a/idle_a"
-    ],
-    "intervalSeconds": 25,
-    "priority": 80
-  },
-  {
-    "gaugeId": "Head",
-    "minState": "Depleted",
-    "animationClips": [
       "combat@damage@injured_pistol@to_writhe/variation_a",
       "combat@damage@writheidle_a/writhe_idle_a"
     ],
@@ -62,16 +53,6 @@
   {
     "gaugeId": "Torso",
     "minState": "Critical",
-    "animationClips": [
-      "anim@scripted@ulp_missions@injured_agent@/enter_male",
-      "anim@scripted@ulp_missions@injured_agent@/exit_male"
-    ],
-    "intervalSeconds": 30,
-    "priority": 85
-  },
-  {
-    "gaugeId": "Torso",
-    "minState": "Depleted",
     "animationClips": [
       "combat@damage@injured_pistol@to_writhe/variation_a",
       "combat@damage@writheidle_a/writhe_idle_c"
