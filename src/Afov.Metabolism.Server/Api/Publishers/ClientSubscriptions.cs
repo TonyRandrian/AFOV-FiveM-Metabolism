@@ -67,8 +67,8 @@ public sealed class ClientSubscriptions
             return;
 
         _gauges[characterId].Publish(character.Gauges);
-        _effects[characterId].Publish(character.Effects);
         _life[characterId].Publish(character);
+        _effects[characterId].Publish(character.Effects);
         _consumables[characterId].Publish(characterId);
         _public[characterId].Publish(character);
     }

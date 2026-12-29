@@ -1,41 +1,41 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 
 using CitizenFX.Core;
-using CitizenFX.Core.Native;
+
 using static CitizenFX.Core.Native.API;
 
 namespace Afov.Metabolism.Client.Actuators;
 
 internal sealed class DeathActuator
 {
-    private const int IntervalMilliseconds = 250;
     private const int DrowningRagdollMilliseconds = 3000;
 
-    private bool _deathRequested;
+    private readonly BodyAnimationActuator _bodyAnimation;
 
 
-    public void RequestDeath()
+    public DeathActuator(BodyAnimationActuator bodyAnimation)
     {
-        _deathRequested = true;
+        _bodyAnimation = bodyAnimation ?? throw new ArgumentNullException(nameof(bodyAnimation));
     }
 
-    public async Task OnTickAsync()
+    public void Kill()
     {
-        await BaseScript.Delay(IntervalMilliseconds);
+        _ = KillAsync(PlayerPedId());
+    }
 
-        if (!_deathRequested)
-            return;
-
-        _deathRequested = false;
-        int ped = PlayerPedId();
-
+    private async Task KillAsync(int ped)
+    {
         if (IsEntityDead(ped))
             return;
 
+        _bodyAnimation.LeaveGround();
+
         if (IsEntityInWater(ped))
         {
-            SetPedToRagdoll(ped, DrowningRagdollMilliseconds, 
+            SetPedToRagdoll(ped, DrowningRagdollMilliseconds,
                 DrowningRagdollMilliseconds, 0, true, true, false);
+
             await BaseScript.Delay(DrowningRagdollMilliseconds);
         }
 

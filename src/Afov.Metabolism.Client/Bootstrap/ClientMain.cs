@@ -24,10 +24,10 @@ public sealed class ClientMain : BaseScript
         ControlRestrictionActuator controls = new();
         WalkStyleActuator walkStyle = new();
         ActivitySensor activity = new();
-        DeathActuator death = new();
         LifeSensor life = new();
         DamageSensor damage = new();
         BodyAnimationActuator animation = new();
+        DeathActuator death = new(animation);
         BladderAccidentActuator accident = new(animation);
 
         new EffectsListener(shiver, screenBlur, movementSpeed, controls, nui).Start(EventHandlers);
@@ -44,7 +44,6 @@ public sealed class ClientMain : BaseScript
         Tick += accident.OnTickAsync;
         Tick += activity.OnTickAsync;
         Tick += controls.OnTickAsync;
-        Tick += death.OnTickAsync;
         Tick += life.OnTickAsync;
         Tick += damage.OnTickAsync;
         Tick += hud.OnTickAsync;

@@ -9,6 +9,7 @@ internal sealed class AnimationClip
     public const int PlayOnce = 0;
     public const int Loop = 1;
     public const int HoldLastFrame = 2;
+    public const int NotInterruptible = 8;
 
     private const char PathSeparator = '/';
     private const int AnyTask = 3;
@@ -43,7 +44,7 @@ internal sealed class AnimationClip
 
     public void Play(int ped, int playback)
     {
-        float blendIn = playback == Loop ? SmoothBlend : NormalBlend;
+        float blendIn = (playback & Loop) != 0 ? SmoothBlend : NormalBlend;
         TaskPlayAnim(
             ped, 
             _dictionary, 

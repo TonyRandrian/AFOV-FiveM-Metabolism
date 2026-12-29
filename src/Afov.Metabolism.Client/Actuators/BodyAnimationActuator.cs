@@ -14,6 +14,7 @@ namespace Afov.Metabolism.Client.Actuators;
 internal sealed class BodyAnimationActuator
 {
     private const int IntervalMilliseconds = 100;
+    private const int NoPed = 0;
 
     private AnimationClip[] _clips = [];
     private bool _loopLastClip;
@@ -21,21 +22,31 @@ internal sealed class BodyAnimationActuator
     private int _nextClip;
     private int _nextPlayTime;
     private int _pausedUntil;
+    private int _groundedPed = NoPed;
+
+    public bool IsOnGround => _groundedPed != NoPed;
+
 
     public void SetAnimation(IEnumerable<string> clipPaths, bool loopLastClip, float intervalSeconds)
     {
+        AnimationClip[] clips = [.. clipPaths.Select(path => new AnimationClip(path))];
+        bool hasSameClips = HasSameClips(clips);
+        bool staysOnGround = IsOnGround && loopLastClip;
+
         _loopLastClip = loopLastClip;
         _repeatMilliseconds = (int)(intervalSeconds * 1000f);
-
-        AnimationClip[] clips = [.. clipPaths.Select(path => new AnimationClip(path))];
 
         if (HasSameClips(clips))
             return;
 
-        Stop(PlayerPedId());
+        if (!staysOnGround)
+        {
+            Stop(PlayerPedId());
+            LeaveGround();
+        }
 
         _clips = clips;
-        _nextClip = 0;
+        _nextClip = staysOnGround ? clips.Length - 1 : 0;
         _nextPlayTime = 0;
     }
 
@@ -44,16 +55,33 @@ internal sealed class BodyAnimationActuator
         _pausedUntil = GetGameTimer() + milliseconds;
     }
 
+    public void LeaveGround()
+    {
+        if (!IsOnGround)
+            return;
+
+        SetPedCanRagdoll(_groundedPed, true);
+        _groundedPed = NoPed;
+        _nextClip = 0;
+    }
+
     public async Task OnTickAsync()
     {
         await BaseScript.Delay(IntervalMilliseconds);
 
-        if (_clips.Length == 0 || GetGameTimer() < Math.Max(_nextPlayTime, _pausedUntil))
-            return;
-
         int ped = PlayerPedId();
 
-        if (AnimationPlayer.IsSafeToPlay(ped))
+        if (ped != _groundedPed || IsEntityDead(ped))
+            LeaveGround();
+
+        if (_clips.Length == 0)
+            return;
+
+        if (_loopLastClip && IsPedGettingUp(ped))
+            SkipToLastClip();
+
+        if (GetGameTimer() >= Math.Max(_nextPlayTime, _loopLastClip ? 0 : _pausedUntil)
+            && AnimationPlayer.IsSafeToPlay(ped))
             await PlayNextClipAsync(ped);
     }
 
@@ -71,16 +99,32 @@ internal sealed class BodyAnimationActuator
         if (!await clip.LoadAsync() || clips != _clips)
             return;
 
+        if (_loopLastClip)
+            KeepOnGround(ped);
+
         if (isLooped)
         {
-            clip.Play(ped, AnimationClip.Loop);
+            clip.Play(ped, AnimationClip.Loop | AnimationClip.NotInterruptible);
             return;
         }
 
-        clip.Play(ped, isLastClip ? AnimationClip.PlayOnce : AnimationClip.HoldLastFrame);
+        int playback = isLastClip ? AnimationClip.PlayOnce : AnimationClip.HoldLastFrame;
+        clip.Play(ped, isLastClip ? playback | AnimationClip.NotInterruptible : playback);
 
         _nextClip = isLastClip ? 0 : _nextClip + 1;
         _nextPlayTime = GetGameTimer() + clip.DurationMilliseconds + (isLastClip ? _repeatMilliseconds : 0);
+    }
+
+    private void KeepOnGround(int ped)
+    {
+        SetPedCanRagdoll(ped, false);
+        _groundedPed = ped;
+    }
+
+    private void SkipToLastClip()
+    {
+        _nextClip = _clips.Length - 1;
+        _nextPlayTime = 0;
     }
 
     private bool HasSameClips(AnimationClip[] clips)
