@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Threading.Tasks;
 
+using Afov.Metabolism.Client.Natives;
+
 using CitizenFX.Core;
 
 using static CitizenFX.Core.Native.API;
@@ -12,7 +14,6 @@ internal sealed class HudVisibility
     private const int IntervalMilliseconds = 250;
     private const string PanelCommand = "healthpanel";
     private const string PanelKey = "K";
-    private const string SoundSet = "HUD_FRONTEND_DEFAULT_SOUNDSET";
 
     private readonly NuiBridge _nui;
     private bool _isHudVisible = true;
@@ -26,8 +27,7 @@ internal sealed class HudVisibility
 
     public void Start()
     {
-        RegisterCommand(PanelCommand, new Action(TogglePanel), false);
-        RegisterKeyMapping(PanelCommand, "Afficher le panneau de santé", "keyboard", PanelKey);
+        KeyCommand.Register(PanelCommand, "Afficher le panneau de santé", PanelKey, TogglePanel);
     }
 
     public async Task OnTickAsync()
@@ -43,13 +43,13 @@ internal sealed class HudVisibility
             return;
 
         _isHudVisible = isHudVisible;
-        _nui.Send(NuiMessageTypes.HudVisibilityChanged, isHudVisible ? "true" : "false");
+        _nui.Send(NuiMessageTypes.HudVisibilityChanged, isHudVisible);
     }
 
     private void TogglePanel()
     {
         _isPanelOpen = !_isPanelOpen;
-        _nui.Send(NuiMessageTypes.HealthPanelToggled, _isPanelOpen ? "true" : "false");
-        PlaySoundFrontend(-1, "NAV_UP_DOWN", SoundSet, true);
+        _nui.Send(NuiMessageTypes.HealthPanelToggled, _isPanelOpen);
+        MenuSound.Play("NAV_UP_DOWN");
     }
 }

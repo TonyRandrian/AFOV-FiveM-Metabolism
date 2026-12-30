@@ -50,7 +50,7 @@ internal sealed class EffectsListener
         _shiver.SetIntensity(shiver);
         _screenBlur.SetIntensity(blur);
         _movementSpeed.SetMultiplier(speedMultiplier);
-        _nui.Send(NuiMessageTypes.DrowsinessUpdated, drowsiness.ToString(CultureInfo.InvariantCulture));
+        _nui.Send(NuiMessageTypes.DrowsinessUpdated, drowsiness);
     }
 
     private void OnRestrictionsUpdated(List<object> restrictions)

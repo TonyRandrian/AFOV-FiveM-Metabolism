@@ -1,11 +1,11 @@
-﻿using System;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 
 using Afov.Metabolism.Client.Animations;
 
+using static CitizenFX.Core.Native.API;
+
 using CitizenFX.Core;
 using CitizenFX.Core.Native;
-using CitizenFX.Core.NaturalMotion;
 
 namespace Afov.Metabolism.Client.Actuators;
 
@@ -14,10 +14,10 @@ internal sealed class ShiverActuator
     private const int IntervalMilliseconds = 200;
     private const string CameraShake = "ROAD_VIBRATION_SHAKE";
     private const float MaxShakeAmplitude = 0.6f;
-    private const string AnimationDictionary = "amb@world_human_bum_standing@twitchy@idle_a";
-    private const string AnimationClip = "idle_a";
-    private const int UpperBodyWhileMoving = 48;
     private const int AnimationIntervalMilliseconds = 15000;
+    private const AnimationOptions WhileMoving = AnimationOptions.UpperBodyOnly | AnimationOptions.OverPlayerActions;
+
+    private static readonly AnimationClip Shivering = new("amb@world_human_bum_standing@twitchy@idle_a", "idle_a");
 
     private float _intensity;
     private bool _isShaking;
@@ -27,16 +27,16 @@ internal sealed class ShiverActuator
 
     public void SetIntensity(float intensity)
     {
-        _intensity = Math.Max(0f, Math.Min(1f, intensity));
+        _intensity = intensity;
     }
 
     public async Task OnTickAsync()
     {
         await BaseScript.Delay(IntervalMilliseconds);
 
-        int ped = API.PlayerPedId();
+        int ped = PlayerPedId();
 
-        if (_intensity <= 0f || API.IsEntityDead(ped))
+        if (_intensity <= 0f || IsEntityDead(ped))
         {
             Stop(ped);
             return;
@@ -50,44 +50,38 @@ internal sealed class ShiverActuator
     {
         float amplitude = _intensity * MaxShakeAmplitude;
 
-        if (!_isShaking || !API.IsGameplayCamShaking())
+        if (!_isShaking || !IsGameplayCamShaking())
         {
-            API.ShakeGameplayCam(CameraShake, amplitude);
+            ShakeGameplayCam(CameraShake, amplitude);
             _isShaking = true;
         }
 
-        API.SetGameplayCamShakeAmplitude(amplitude);
+        SetGameplayCamShakeAmplitude(amplitude);
     }
 
     private async Task AnimateAsync(int ped)
     {
-        if (API.GetGameTimer() < _nextAnimationTime || !AnimationPlayer.IsSafeToPlay(ped))
+        if (GetGameTimer() < _nextAnimationTime || !AnimationPlayer.IsSafeToPlay(ped))
             return;
 
-        _nextAnimationTime = API.GetGameTimer() + AnimationIntervalMilliseconds;
+        _nextAnimationTime = GetGameTimer() + AnimationIntervalMilliseconds;
 
-        if (!await AnimationPlayer.LoadDictionaryAsync(AnimationDictionary))
-            return;
-
-        if (_intensity <= 0f || API.IsEntityDead(ped))
-            return;
-
-        API.TaskPlayAnim(ped, AnimationDictionary, AnimationClip, 2f, -2f, -1,
-            UpperBodyWhileMoving, 0f, false, false, false);
-        _isAnimating = true;
+        if (await AnimationPlayer.PlayAsync(Shivering, WhileMoving,
+            AnimationClip.SmoothBlend, AnimationClip.SmoothBlend))
+            _isAnimating = true;
     }
 
     private void Stop(int ped)
     {
         if (_isShaking)
         {
-            API.StopGameplayCamShaking(true);
+            StopGameplayCamShaking(true);
             _isShaking = false;
         }
 
         if (_isAnimating)
         {
-            API.StopAnimTask(ped, AnimationDictionary, AnimationClip, 2f);
+            Shivering.Stop(ped, AnimationClip.SmoothBlend);
             _isAnimating = false;
         }
 

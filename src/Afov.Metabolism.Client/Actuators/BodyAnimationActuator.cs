@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 
 using Afov.Metabolism.Client.Animations;
+using Afov.Metabolism.Client.Natives;
 
 using CitizenFX.Core;
 
@@ -15,8 +16,8 @@ internal sealed class BodyAnimationActuator
 {
     private const int IntervalMilliseconds = 100;
     private const int NoPed = 0;
-    private const int GetUpRagdollMilliseconds = 500;
-    private const int GroundFlags = AnimationClip.NotInterruptible | AnimationClip.OverPlayerActions;
+    private const int FallBeforeGettingUpMilliseconds = 500;
+    private const AnimationOptions GroundOptions = AnimationOptions.NotInterruptible | AnimationOptions.OverPlayerActions;
 
     private AnimationClip[] _clips = [];
     private bool _loopLastClip;
@@ -31,7 +32,7 @@ internal sealed class BodyAnimationActuator
 
     public void SetAnimation(IEnumerable<string> clipPaths, bool loopLastClip, float intervalSeconds)
     {
-        AnimationClip[] clips = [.. clipPaths.Select(path => new AnimationClip(path))];
+        AnimationClip[] clips = [.. clipPaths.Select(AnimationClip.Parse)];
         bool staysOnGround = IsOnGround && loopLastClip;
 
         _loopLastClip = loopLastClip;
@@ -114,11 +115,14 @@ internal sealed class BodyAnimationActuator
         if (_loopLastClip)
             KeepOnGround(ped);
 
-        int playback = isLooped ? AnimationClip.Loop
-            : isLastClip ? AnimationClip.PlayOnce
-            : AnimationClip.HoldLastFrame;
+        AnimationOptions options = isLooped ? AnimationOptions.Loop
+                                    : isLastClip ? AnimationOptions.PlayOnce
+                                    : AnimationOptions.HoldLastFrame;
 
-        clip.Play(ped, _loopLastClip ? playback | GroundFlags : playback);
+        clip.Play(
+            ped,
+            _loopLastClip ? options | GroundOptions : options,
+            isLooped ? AnimationClip.SmoothBlend : AnimationClip.NormalBlend);
 
         if (isLooped)
             return;
@@ -138,7 +142,7 @@ internal sealed class BodyAnimationActuator
         int ped = _groundedPed;
 
         LeaveGround();
-        SetPedToRagdoll(ped, GetUpRagdollMilliseconds, GetUpRagdollMilliseconds, 0, true, true, false);
+        Peds.MakeFall(ped, FallBeforeGettingUpMilliseconds);
         Stop(ped);
     }
 

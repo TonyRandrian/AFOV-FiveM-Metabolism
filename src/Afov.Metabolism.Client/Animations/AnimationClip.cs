@@ -2,40 +2,44 @@
 
 using System.Threading.Tasks;
 
+using Afov.Metabolism.Client.Natives;
+
 using static CitizenFX.Core.Native.API;
 
 internal sealed class AnimationClip
 {
-    public const int PlayOnce = 0;
-    public const int Loop = 1;
-    public const int HoldLastFrame = 2;
-    public const int NotInterruptible = 8;
-    public const int OverPlayerActions = 32;
+    public const float NormalBlend = 8f;
+    public const float SmoothBlend = 2f;
 
     private const char PathSeparator = '/';
     private const int AnyTask = 3;
-    private const float NormalBlend = 8f;
-    private const float SmoothBlend = 2f;
+    private const int UntilTheEnd = -1;
+    private const float FromTheStart = 0f;
 
     private readonly string _dictionary;
     private readonly string _name;
 
-    public string Path { get; }
+    public string Path => $"{_dictionary}{PathSeparator}{_name}";
     public int DurationMilliseconds => (int)(GetAnimDuration(_dictionary, _name) * 1000f);
 
 
-    public AnimationClip(string path)
+    public AnimationClip(string dictionary, string name)
+    {
+        _dictionary = dictionary;
+        _name = name;
+    }
+
+    /// Reads a clip written "dictionary/clip", as in config/gauge-animations.json
+    public static AnimationClip Parse(string path)
     {
         int separator = path.IndexOf(PathSeparator);
 
-        Path = path;
-        _dictionary = path.Substring(0, separator);
-        _name = path.Substring(separator + 1);
+        return new AnimationClip(path.Substring(0, separator), path.Substring(separator + 1));
     }
 
     public Task<bool> LoadAsync()
     {
-        return AnimationPlayer.LoadDictionaryAsync(_dictionary);
+        return AssetLoader.LoadAnimationsAsync(_dictionary);
     }
 
     public bool IsPlaying(int ped)
@@ -43,25 +47,21 @@ internal sealed class AnimationClip
         return IsEntityPlayingAnim(ped, _dictionary, _name, AnyTask);
     }
 
-    public void Play(int ped, int playback)
+    public void Play(
+        int ped,
+        AnimationOptions options = AnimationOptions.PlayOnce,
+        float blendIn = NormalBlend,
+        float blendOut = NormalBlend)
     {
-        float blendIn = (playback & Loop) != 0 ? SmoothBlend : NormalBlend;
         TaskPlayAnim(
-            ped, 
-            _dictionary, 
-            _name, 
-            blendIn, 
-            -NormalBlend, 
-            -1,
-            playback,
-            0f,
-            false,
-            false,
-            false);
+            ped, _dictionary, _name,
+            blendIn, -blendOut,
+            UntilTheEnd, (int)options, FromTheStart,
+            false, false, false);
     }
 
-    public void Stop(int ped)
+    public void Stop(int ped, float blendOut = NormalBlend)
     {
-        StopAnimTask(ped, _dictionary, _name, NormalBlend);
+        StopAnimTask(ped, _dictionary, _name, blendOut);
     }
 }

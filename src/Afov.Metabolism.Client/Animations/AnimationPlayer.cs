@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using CitizenFX.Core;
@@ -7,24 +9,58 @@ using static CitizenFX.Core.Native.API;
 
 namespace Afov.Metabolism.Client.Animations;
 
+/// Plays animations on the character of this player
 internal static class AnimationPlayer
 {
-    private const int LoadAttempts = 100;
-    private const int LoadAttemptDelayMilliseconds = 10;
 
-
-    public static async Task<bool> LoadDictionaryAsync(string dictionary)
+    /// The dictionary and the clip are enough. False if the clip could not be played.
+    public static Task<bool> PlayAsync(
+        string dictionary,
+        string name,
+        AnimationOptions options = AnimationOptions.PlayOnce,
+        float blendIn = AnimationClip.NormalBlend,
+        float blendOut = AnimationClip.NormalBlend)
     {
-        RequestAnimDict(dictionary);
+        return PlayAsync(new AnimationClip(dictionary, name), options, blendIn, blendOut);
+    }
 
-        for (int attempt = 0; attempt < LoadAttempts && !HasAnimDictLoaded(dictionary); attempt++)
-            await BaseScript.Delay(LoadAttemptDelayMilliseconds);
+    public static async Task<bool> PlayAsync(
+        AnimationClip clip,
+        AnimationOptions options = AnimationOptions.PlayOnce,
+        float blendIn = AnimationClip.NormalBlend,
+        float blendOut = AnimationClip.NormalBlend)
+    {
+        if (!await clip.LoadAsync())
+            return false;
 
-        if (HasAnimDictLoaded(dictionary))
-            return true;
+        int ped = PlayerPedId();
 
-        Debug.WriteLine($"[Metabolism] Animation dictionary not loaded: {dictionary}");
-        return false;
+        if (!IsSafeToPlay(ped))
+            return false;
+
+        clip.Play(ped, options, blendIn, blendOut);
+        return true;
+    }
+
+    /// Same as PlayAsync, but waits for the end of the clip
+    public static async Task<bool> PlayToEndAsync(AnimationClip clip)
+    {
+        if (!await PlayAsync(clip))
+            return false;
+
+        await BaseScript.Delay(clip.DurationMilliseconds);
+        return true;
+    }
+
+    public static async Task<bool> LoadAllAsync(IEnumerable<AnimationClip> clips)
+    {
+        foreach (AnimationClip clip in clips)
+        {
+            if (!await clip.LoadAsync())
+                return false;
+        }
+
+        return true;
     }
 
     public static bool IsSafeToPlay(int ped)

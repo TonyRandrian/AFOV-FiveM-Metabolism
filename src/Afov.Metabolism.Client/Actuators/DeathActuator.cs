@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Threading.Tasks;
 
+using Afov.Metabolism.Client.Natives;
+
 using CitizenFX.Core;
 
 using static CitizenFX.Core.Native.API;
@@ -9,8 +11,7 @@ namespace Afov.Metabolism.Client.Actuators;
 
 internal sealed class DeathActuator
 {
-    private const int DrowningRagdollMilliseconds = 3000;
-
+    private const int DrowningMilliseconds = 3000;
     private readonly BodyAnimationActuator _bodyAnimation;
 
 
@@ -33,10 +34,8 @@ internal sealed class DeathActuator
 
         if (IsEntityInWater(ped))
         {
-            SetPedToRagdoll(ped, DrowningRagdollMilliseconds,
-                DrowningRagdollMilliseconds, 0, true, true, false);
-
-            await BaseScript.Delay(DrowningRagdollMilliseconds);
+            Peds.MakeFall(ped, DrowningMilliseconds);
+            await BaseScript.Delay(DrowningMilliseconds);
         }
 
         SetEntityHealth(ped, 0);

@@ -31,6 +31,6 @@ internal sealed class GaugesListener
 
     private void OnGaugesUpdated(string gaugesJson)
     {
-        _nui.Send(NuiMessageTypes.GaugesUpdated, gaugesJson);
+        _nui.SendJson(NuiMessageTypes.GaugesUpdated, gaugesJson);
     }
 }

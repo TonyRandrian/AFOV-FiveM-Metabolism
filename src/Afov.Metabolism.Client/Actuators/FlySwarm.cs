@@ -1,5 +1,7 @@
 ﻿using System.Threading.Tasks;
 
+using Afov.Metabolism.Client.Natives;
+
 using CitizenFX.Core;
 
 using static CitizenFX.Core.Native.API;
@@ -12,8 +14,7 @@ internal sealed class FlySwarm
 
     private const string ParticleAsset = "core";
     private const string ParticleEffect = "ent_amb_fly_swarm";
-    private const int LoadAttempts = 100;
-    private const int LoadAttemptDelayMilliseconds = 10;
+    private const int NoEffect = 0;
     private const float BaseScale = 0.8f;
     private const float ExtraScale = 0.5f;
 
@@ -40,15 +41,9 @@ internal sealed class FlySwarm
         _ped = ped;
     }
 
-    public static async Task<bool> LoadAsync()
+    public static Task<bool> LoadAsync()
     {
-        RequestNamedPtfxAsset(ParticleAsset);
-
-        for (int attempt = 0; attempt < LoadAttempts &&
-            !HasNamedPtfxAssetLoaded(ParticleAsset); attempt++)
-            await BaseScript.Delay(LoadAttemptDelayMilliseconds);
-
-        return HasNamedPtfxAssetLoaded(ParticleAsset);
+        return AssetLoader.LoadParticlesAsync(ParticleAsset);
     }
 
     public void Show(float intensity)
@@ -89,11 +84,13 @@ internal sealed class FlySwarm
     {
         if (IsRunning(index))
             StopParticleFxLooped(_handles[index], false);
+
+        _handles[index] = NoEffect;
     }
 
     private bool IsRunning(int index)
     {
-        return _handles[index] != 0 &&
+        return _handles[index] != NoEffect &&
             DoesParticleFxLoopedExist(_handles[index]);
     }
 }

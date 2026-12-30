@@ -7,43 +7,32 @@ using static CitizenFX.Core.Native.API;
 
 using CitizenFX.Core.Native;
 
+using Afov.Metabolism.Client.Natives;
+using CitizenFX.Core;
+
 namespace Afov.Metabolism.Client.Actuators;
 
 internal sealed class ControlRestrictionActuator
 {
-    private const int ControlGroup = 0;
-    private const int SprintControl = 21;
-    private const int JumpControl = 22;
-    private const int MoveLeftRightControl = 30;
-    private const int MoveUpDownControl = 31;
-    private const int AimControl = 25;
-    private const int AttackControl = 24;
-    private const int Attack2Control = 257;
-    private const int MeleeLightControl = 140;
-    private const int MeleeHeavyControl = 141;
-    private const int MeleeAlternateControl = 142;
-    private const int EnterVehicleControl = 23;
-    private const int CoverControl = 44;
-    private const int ReloadControl = 45;
+    private const int IdleIntervalMilliseconds = 100;
     private const int Firearms = 4;
 
     private static readonly int[] GroundControls =
         [
-            SprintControl, JumpControl, MoveLeftRightControl, MoveUpDownControl,
-            EnterVehicleControl, CoverControl,
-            MeleeLightControl, MeleeHeavyControl, MeleeAlternateControl,
-            AimControl, AttackControl, Attack2Control, ReloadControl,
+            Controls.Sprint, Controls.Jump, Controls.MoveLeftRight, Controls.MoveUpDown,
+            Controls.EnterVehicle, Controls.Cover,
+            Controls.MeleeLight, Controls.MeleeHeavy, Controls.MeleeAlternate,
+            Controls.Aim, Controls.Attack, Controls.Attack2, Controls.Reload,
         ];
-
 
     private static readonly Dictionary<string, int[]> ControlsByRestriction = new()
     {
-        ["NoSprint"] = [SprintControl],
-        ["NoJump"] = [JumpControl],
-        ["NoWalk"] = [MoveLeftRightControl, MoveUpDownControl],
-        ["NoAim"] = [AimControl],
-        ["NoFire"] = [AttackControl, Attack2Control],
-        ["NoMelee"] = [MeleeLightControl, MeleeHeavyControl, MeleeAlternateControl],
+        ["NoSprint"] = [Controls.Sprint],
+        ["NoJump"] = [Controls.Jump],
+        ["NoWalk"] = [Controls.MoveLeftRight, Controls.MoveUpDown],
+        ["NoAim"] = [Controls.Aim],
+        ["NoFire"] = [Controls.Attack, Controls.Attack2],
+        ["NoMelee"] = [Controls.MeleeLight, Controls.MeleeHeavy, Controls.MeleeAlternate],
     };
 
     private readonly BodyAnimationActuator _bodyAnimation;
@@ -66,23 +55,21 @@ internal sealed class ControlRestrictionActuator
     public bool CanShoot(int ped)
     {
         return IsPedArmed(ped, Firearms)
-            && !_disabledControls.Contains(AimControl)
-            && !_disabledControls.Contains(AttackControl);
+            && !_disabledControls.Contains(Controls.Aim)
+            && !_disabledControls.Contains(Controls.Attack);
     }
 
-    public Task OnTickAsync()
+    public async Task OnTickAsync()
     {
-        Disable(_disabledControls);
+        if (_disabledControls.Length == 0 && !_bodyAnimation.IsOnGround)
+        {
+            await BaseScript.Delay(IdleIntervalMilliseconds);
+            return;
+        }
+
+        Controls.Disable(_disabledControls);
 
         if (_bodyAnimation.IsOnGround)
-            Disable(GroundControls);
-
-        return Task.FromResult(0);
-    }
-
-    private static void Disable(int[] controls)
-    {
-        for (int i = 0; i < controls.Length; i++)
-            DisableControlAction(ControlGroup, controls[i], true);
+            Controls.Disable(GroundControls);
     }
 }
