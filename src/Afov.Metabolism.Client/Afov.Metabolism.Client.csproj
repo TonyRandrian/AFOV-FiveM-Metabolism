@@ -3,6 +3,11 @@
     <Compile Include="..\Afov.Metabolism.Contracts\**\*.cs" Exclude="..\Afov.Metabolism.Contracts\bin\**;..\Afov.Metabolism.Contracts\obj\**" Link="Contracts\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Remove="Nati\**" />
+    <EmbeddedResource Remove="Nati\**" />
+    <None Remove="Nati\**" />
+  </ItemGroup>
+  <ItemGroup>
     <Compile Remove="..\Afov.Metabolism.Contracts\PublicEvents.cs" />
   </ItemGroup>
 </Project>
