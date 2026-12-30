@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Security;
 
 using Afov.Metabolism.Core.Characters;
 using Afov.Metabolism.Core.Treatment;
@@ -17,6 +16,7 @@ internal sealed class TreatmentDebugCommand
 {
     private const string CommandName = "treatment";
     private const string Usage = "Usage: /treatment give <item> <quantity> or /treatment use <item> <zone>";
+    private const string ChatTitle = "Treatment";
 
     private readonly ActiveCharacters _characters;
     private readonly PlayerList _players;
@@ -53,7 +53,7 @@ internal sealed class TreatmentDebugCommand
         string[] words = [.. args.Select(arg => arg?.ToString() ?? string.Empty)];
         string answer = words.Length == 3 ? Execute(player, words[0], words[1], words[2]) : Usage;
 
-        player.TriggerEvent("chat:addMessage", new { args = new[] { "Treatment", answer } });
+        player.SendChatMessage(ChatTitle, answer);
     }
 
     private string Execute(Player player, string action, string itemId, string argument)

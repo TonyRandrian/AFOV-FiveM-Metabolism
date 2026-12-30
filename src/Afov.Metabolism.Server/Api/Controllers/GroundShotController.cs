@@ -1,6 +1,7 @@
 ﻿using System;
 
 using Afov.Metabolism.Contracts.Events;
+using Afov.Metabolism.Contracts.States;
 using Afov.Metabolism.Core.Characters;
 using Afov.Metabolism.Server.Networking;
 
@@ -25,11 +26,12 @@ internal sealed class GroundShotController
 
     private void OnGroundShotFired([FromSource] Player player, float x, float y, float z)
     {
-        CharacterState? character = _characters.Find(PlayerIdentity.CharacterIdOf(player));
+        CharacterState? character = _characters.Find(player);
 
         if (character is null || character.IsDead)
             return;
 
-        BaseScript.TriggerClientEvent(SyncEvents.GroundShot, int.Parse(player.Handle), x, y, z);
+        BaseScript.TriggerClientEvent(SyncEvents.GroundShot, 
+            PlayerIdentity.ServerIdOf(player), x, y, z);
     }
 }

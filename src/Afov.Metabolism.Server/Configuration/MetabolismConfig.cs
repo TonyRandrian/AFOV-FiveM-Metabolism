@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 
 using Afov.Metabolism.Core.Damage;
 using Afov.Metabolism.Core.Effects;
@@ -57,54 +58,42 @@ public sealed class MetabolismConfig
         BodyZones = [.. bodyZones ?? throw new ArgumentNullException(nameof(bodyZones))];
         Consumables = [.. consumables ?? throw new ArgumentNullException(nameof(consumables))];
 
-        HashSet<string> gaugeIds = [with(StringComparer.OrdinalIgnoreCase)];
+        HashSet<string> knownIds = [with(StringComparer.OrdinalIgnoreCase)];
 
         foreach (GaugeDefinition gauge in Gauges)
         {
-            if (!gaugeIds.Add(gauge.Id))
+            if (!knownIds.Add(gauge.Id))
                 throw new InvalidOperationException($"Gauge '{gauge.Id}' is defined twice");
         }
 
-        EnsureGaugeExists(gaugeIds, HealthGaugeId, "Death");
-
-        foreach (NeedDrainRate rate in NeedRates)
-            EnsureGaugeExists(gaugeIds, rate.GaugeId, "Need");
-
-        EnsureGaugeExists(gaugeIds, BodyTemperature.GaugeId, "Body temperature");
-
-        foreach (GaugeInfluenceRule rule in GaugeInfluences)
-        {
-            EnsureGaugeExists(gaugeIds, rule.SourceGaugeId, "Gauge influence");
-            EnsureGaugeExists(gaugeIds, rule.TargetGaugeId, "Gauge influence");
-        }
-
-        foreach (GaugeEffectRule rule in BodyEffects)
-            EnsureGaugeExists(gaugeIds, rule.GaugeId, "Body effect");
-
-        foreach (GaugeAnimationRule rule in GaugeAnimations)
-            EnsureGaugeExists(gaugeIds, rule.GaugeId, "Gauge animation");
-
-        foreach (ActivityGaugeRule rule in ActivityGauges)
-            EnsureGaugeExists(gaugeIds, rule.GaugeId, "Activity gauge");
-
-        foreach (GaugeRestrictionRule rule in GaugeRestrictions)
-            EnsureGaugeExists(gaugeIds, rule.GaugeId, "Gauge restriction");
+        EnsureGaugesExists(knownIds, "Death", [HealthGaugeId]);
+        EnsureGaugesExists(knownIds, "Bladder accident", [BladderGaugeId, HygieneGaugeId]);
+        EnsureGaugesExists(knownIds, "Player equipment", [LoadGaugeId]);
+        EnsureGaugesExists(knownIds, "Body temperature", [BodyTemperature.GaugeId]);
+        EnsureGaugesExists(knownIds, "Need", NeedRates.Select(rate => rate.GaugeId));
+        EnsureGaugesExists(knownIds, "Activity gauge", ActivityGauges.Select(rule => rule.GaugeId));
+        EnsureGaugesExists(knownIds, "Gauge influence",
+            GaugeInfluences.SelectMany(rule => new[] { rule.SourceGaugeId, rule.TargetGaugeId }));
+        EnsureGaugesExists(knownIds, "Body effect", BodyEffects.Select(rule => rule.GaugeId));
+        EnsureGaugesExists(knownIds, "Gauge animation", GaugeAnimations.Select(rule => rule.GaugeId));
+        EnsureGaugesExists(knownIds, "Gauge restriction",
+            GaugeRestrictions.Select(rule => rule.GaugeId));
+        EnsureGaugesExists(knownIds, "Body zone", BodyZones.Select(zone => zone.GaugeId));
 
         foreach (DamageSourceRule rule in DamageSources)
             EnsureKnownDamageSource(rule.Source);
-
-        foreach (BodyZone zone in BodyZones)
-            EnsureGaugeExists(gaugeIds, zone.GaugeId, "Body zone");
-
-        EnsureGaugeExists(gaugeIds, BladderGaugeId, "Bladder accident");
-        EnsureGaugeExists(gaugeIds, HygieneGaugeId, "Bladder accident");
-        EnsureGaugeExists(gaugeIds, LoadGaugeId, "Player equipment");
     }
 
-    private static void EnsureGaugeExists(HashSet<string> gaugeIds, string gaugeId, string owner)
+    private static void EnsureGaugesExists(
+        HashSet<string> knownIds,
+        string owner,
+        IEnumerable<string> gaugeIds)
     {
-        if (!gaugeIds.Contains(gaugeId))
-            throw new InvalidOperationException($"{owner} refers to gauge '{gaugeId}' that does not exist");
+        foreach (string gaugeId in gaugeIds)
+        {
+            if (!knownIds.Contains(gaugeId))
+                throw new InvalidOperationException($"{owner} refers to gauge '{gaugeId}' that does not exist");
+        }
     }
 
     private static void EnsureKnownDamageSource(string source)

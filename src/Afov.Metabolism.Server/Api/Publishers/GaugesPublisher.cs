@@ -7,19 +7,11 @@ using Afov.Metabolism.Core.Vitals;
 
 using CitizenFX.Core;
 
-using Newtonsoft.Json;
-using Newtonsoft.Json.Serialization;
-
 namespace Afov.Metabolism.Server.Api.Publishers;
 
 internal sealed class GaugesPublisher
 {
     private const int DisplayDecimals = 1;
-
-    private static readonly JsonSerializerSettings JsonSettings = new()
-    {
-        ContractResolver = new CamelCasePropertyNamesContractResolver(),
-    };
 
     private readonly Player _player;
     private readonly Dictionary<string, GaugeDto> _lastPublished = [with(StringComparer.OrdinalIgnoreCase)];
@@ -49,7 +41,7 @@ internal sealed class GaugesPublisher
         if (_changes.Count == 0)
             return;
 
-        _player.TriggerEvent(SyncEvents.GaugesUpdated, JsonConvert.SerializeObject(_changes, JsonSettings));
+        _player.TriggerEvent(SyncEvents.GaugesUpdated, JsonPayload.From(_changes));
     }
 
     private bool HasChanged(GaugeDto gauge)

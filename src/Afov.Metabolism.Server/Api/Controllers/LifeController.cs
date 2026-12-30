@@ -19,12 +19,12 @@ internal sealed class LifeController
 
     public LifeController(
         ActiveCharacters characters,
-        PlayerEquipment equipement,
+        PlayerEquipment equipment,
         string healthGaugeId)
     {
         _characters = characters ?? throw new ArgumentNullException(nameof(characters));
         _healthGaugeId = healthGaugeId ?? throw new ArgumentNullException(nameof(healthGaugeId));
-        _equipment = equipement ?? throw new ArgumentNullException(nameof(equipement));
+        _equipment = equipment ?? throw new ArgumentNullException(nameof(equipment));
     }
 
     public void Register(EventHandlerDictionary eventHandlers)
@@ -35,7 +35,7 @@ internal sealed class LifeController
 
     private void OnPlayerDied([FromSource] Player player)
     {
-        CharacterState? character = _characters.Find(PlayerIdentity.CharacterIdOf(player));
+        CharacterState? character = _characters.Find(player);
 
         if (character is null || character.IsDead)
             return;
@@ -46,7 +46,7 @@ internal sealed class LifeController
 
     private void OnPlayerRespawned([FromSource] Player player)
     {
-        CharacterState? character = _characters.Find(PlayerIdentity.CharacterIdOf(player));
+        CharacterState? character = _characters.Find(player);
 
         if (character is null || !character.IsDead)
             return;

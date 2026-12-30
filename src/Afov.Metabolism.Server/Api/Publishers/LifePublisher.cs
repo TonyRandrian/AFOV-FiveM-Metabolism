@@ -2,6 +2,7 @@
 
 using Afov.Metabolism.Contracts.Events;
 using Afov.Metabolism.Core.Characters;
+using Afov.Metabolism.Server.Networking;
 
 using CitizenFX.Core;
 
@@ -25,7 +26,7 @@ internal sealed class LifePublisher
             _player.TriggerEvent(SyncEvents.CharacterDied);
 
         if (character.Effects.BladderAccident && !_hadAccident)
-            BaseScript.TriggerClientEvent(SyncEvents.BladderAccident, int.Parse(_player.Handle));
+            BaseScript.TriggerClientEvent(SyncEvents.BladderAccident, PlayerIdentity.ServerIdOf(_player));
 
         _wasDead = character.IsDead;
         _hadAccident = character.Effects.BladderAccident;

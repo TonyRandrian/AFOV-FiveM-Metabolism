@@ -25,7 +25,7 @@ internal sealed class ActivityController
 
     private void OnActivityChanged([FromSource] Player player, bool isSprinting, bool isUnderwater)
     {
-        CharacterState? character = _characters.Find(PlayerIdentity.CharacterIdOf(player));
+        CharacterState? character = _characters.Find(player);
 
         if (character is null)
             return;

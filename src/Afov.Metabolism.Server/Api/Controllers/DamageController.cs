@@ -28,7 +28,7 @@ internal sealed class DamageController
 
     private void OnPlayerDamaged([FromSource] Player player, float amount, string source, int bone)
     {
-        CharacterState? character = _characters.Find(PlayerIdentity.CharacterIdOf(player));
+        CharacterState? character = _characters.Find(player);
 
         if (character is null)
             return;

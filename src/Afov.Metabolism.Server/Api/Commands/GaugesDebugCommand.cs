@@ -7,7 +7,8 @@ using Afov.Metabolism.Core.Vitals;
 using Afov.Metabolism.Server.Networking;
 
 using CitizenFX.Core;
-using CitizenFX.Core.Native;
+
+using static CitizenFX.Core.Native.API;
 
 namespace Afov.Metabolism.Server.Api.Commands;
 
@@ -15,7 +16,7 @@ public sealed class GaugesDebugCommand
 {
     private const string CommandName = "metabolism";
     private const string SetAction = "set";
-    private const string ChatAddMessageEvent = "chat:addMessage";
+    private const string ChatTitle = "Metabolism";
 
     private readonly ActiveCharacters _characters;
     private readonly PlayerList _players;
@@ -29,7 +30,7 @@ public sealed class GaugesDebugCommand
 
     public void Register()
     {
-        API.RegisterCommand(CommandName, new Action<int, List<object>, string>(OnCommand), true);
+        RegisterCommand(CommandName, new Action<int, List<object>, string>(OnCommand), true);
     }
 
     private void OnCommand(int source, List<object> args, string rawCommand)
@@ -38,7 +39,7 @@ public sealed class GaugesDebugCommand
             return;
 
         Player player = _players[source];
-        CharacterState? character = _characters.Find(PlayerIdentity.CharacterIdOf(player));
+        CharacterState? character = _characters.Find(player);
 
         if (character is null)
         {
@@ -82,6 +83,6 @@ public sealed class GaugesDebugCommand
 
     private static void SendToChat(Player player, string text)
     {
-        player.TriggerEvent(ChatAddMessageEvent, new { args = new[] { "Metabolism", text } });
+        player.SendChatMessage(ChatTitle, text);
     }
 }

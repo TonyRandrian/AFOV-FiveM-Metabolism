@@ -15,11 +15,7 @@ public sealed class ClientSubscriptions
     private readonly ActiveCharacters _characters;
     private readonly IReadOnlyList<Consumable> _consumableTypes;
     private readonly IInventoryGateway _inventory;
-    private readonly Dictionary<string, GaugesPublisher> _gauges = [with(StringComparer.Ordinal)];
-    private readonly Dictionary<string, EffectsPublisher> _effects = [with(StringComparer.Ordinal)];
-    private readonly Dictionary<string, LifePublisher> _life = [with(StringComparer.Ordinal)];
-    private readonly Dictionary<string, ConsumablesPublisher> _consumables = [with(StringComparer.Ordinal)];
-    private readonly Dictionary<string, PublicPublisher> _public = [with(StringComparer.Ordinal)];
+    private readonly Dictionary<string, PlayerPublishers> _publishers = [with(StringComparer.Ordinal)];
 
 
     public ClientSubscriptions(
@@ -34,7 +30,7 @@ public sealed class ClientSubscriptions
 
     public void PublishAll()
     {
-        foreach (string characterId in _gauges.Keys)
+        foreach (string characterId in _publishers.Keys)
             Publish(characterId);
     }
 
@@ -42,34 +38,21 @@ public sealed class ClientSubscriptions
     {
         string characterId = PlayerIdentity.CharacterIdOf(player);
 
-        _gauges[characterId] = new GaugesPublisher(player);
-        _effects[characterId] = new EffectsPublisher(player);
-        _life[characterId] = new LifePublisher(player);
-        _consumables[characterId] = new ConsumablesPublisher(player, _consumableTypes, _inventory);
-        _public[characterId] = new PublicPublisher(player);
+        _publishers[characterId] = new PlayerPublishers(player, _consumableTypes, _inventory);
         Publish(characterId);
     }
 
     public void Unsubscribe(string characterId)
     {
-        _gauges.Remove(characterId);
-        _effects.Remove(characterId);
-        _life.Remove(characterId);
-        _consumables.Remove(characterId);
-        _public.Remove(characterId);
+        _publishers.Remove(characterId);
     }
 
     public void Publish(string characterId)
     {
         CharacterState? character = _characters.Find(characterId);
 
-        if (character is null)
-            return;
-
-        _gauges[characterId].Publish(character.Gauges);
-        _life[characterId].Publish(character);
-        _effects[characterId].Publish(character.Effects);
-        _consumables[characterId].Publish(characterId);
-        _public[characterId].Publish(character);
+        if (character is not null
+            && _publishers.TryGetValue(characterId, out PlayerPublishers? publishers))
+            publishers.Publish(characterId, character);
     }
 }

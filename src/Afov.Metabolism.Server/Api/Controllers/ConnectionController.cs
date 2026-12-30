@@ -22,13 +22,13 @@ internal sealed class ConnectionController
     public ConnectionController(
         ActiveCharacters characters,
         ClientSubscriptions clientSubscriptions,
-        PlayerEquipment equipement,
+        PlayerEquipment equipment,
         ILogger logger)
     {
         _characters = characters ?? throw new ArgumentNullException(nameof(characters));
         _clientSubscriptions = clientSubscriptions ?? throw new ArgumentNullException(nameof(clientSubscriptions));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-        _equipment = equipement ?? throw new ArgumentNullException(nameof(equipement));
+        _equipment = equipment ?? throw new ArgumentNullException(nameof(equipment));
     }
 
     public void Register(EventHandlerDictionary eventHandlers)

@@ -11,14 +11,10 @@ internal static class StateBagExtensions
     {
         object? raw = stateBag.Get(key);
 
-        if (raw is not IConvertible || raw is string)
-            return null;
-
-        float value = Convert.ToSingle(raw, CultureInfo.InvariantCulture);
-
-        return float.IsNaN(value) || float.IsInfinity(value) ? null : value;
+        return ToNumber(raw);
     }
 
+    /// Null when another resource wrote something that is not a usable number
     internal static float? ToNumber(object? raw)
     {
         if (raw is not IConvertible || raw is string)

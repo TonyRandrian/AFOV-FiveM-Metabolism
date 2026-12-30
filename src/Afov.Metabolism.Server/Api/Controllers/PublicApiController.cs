@@ -73,7 +73,7 @@ internal sealed class PublicApiController
             return;
         }
 
-        CharacterState? character = _characters.Find(PlayerIdentity.CharacterIdOf(_players[playerId]));
+        CharacterState? character = _characters.Find(_players[playerId]);
 
         if (character is null)
         {

@@ -23,11 +23,11 @@ internal sealed class SimulationTicker
     public SimulationTicker(
         SimulationRunner runner,
         WeatherAmbientTemperature ambientTemperature,
-        ClientSubscriptions gaugesSubscriptions)
+        ClientSubscriptions clientSubscriptions)
     {
         _runner = runner ?? throw new ArgumentNullException(nameof(runner));
         _ambientTemperature = ambientTemperature ?? throw new ArgumentNullException(nameof(ambientTemperature));
-        _clientSubscriptions = gaugesSubscriptions ?? throw new ArgumentNullException(nameof(gaugesSubscriptions));
+        _clientSubscriptions = clientSubscriptions ?? throw new ArgumentNullException(nameof(clientSubscriptions));
         _lastTickTime = API.GetGameTimer();
     }
 

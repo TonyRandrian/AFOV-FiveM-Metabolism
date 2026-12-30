@@ -6,14 +6,12 @@ using static CitizenFX.Core.Native.API;
 
 using CitizenFX.Core;
 using Afov.Metabolism.Server.Networking;
+using Afov.Metabolism.Contracts.States;
 
 namespace Afov.Metabolism.Server.Integrations;
 
 internal sealed class PlayerEquipment
 {
-    private const string CarriedKgKey = "metabolism:carriedKg";
-    private const string ClothingCelsiusKey = "metabolism:clothingCelsius";
-
     private readonly ActiveCharacters _characters;
     private readonly PlayerList _players;
     private readonly string _loadGaugeId;
@@ -28,14 +26,14 @@ internal sealed class PlayerEquipment
 
     public void Listen()
     {
-        AddStateBagChangeHandler(CarriedKgKey, null, new Action<string, string, object?>(OnChanged));
-        AddStateBagChangeHandler(ClothingCelsiusKey, null, new Action<string, string, object?>(OnChanged));
+        AddStateBagChangeHandler(PlayerStates.CarriedKg, null, new Action<string, string, object?>(OnChanged));
+        AddStateBagChangeHandler(PlayerStates.ClothingCelsius, null, new Action<string, string, object?>(OnChanged));
     }
 
     public void Read(Player player)
     {
-        Apply(player, CarriedKgKey, player.State.ReadNumber(CarriedKgKey));
-        Apply(player, ClothingCelsiusKey, player.State.ReadNumber(ClothingCelsiusKey));
+        Apply(player, PlayerStates.CarriedKg, player.State.ReadNumber(PlayerStates.CarriedKg));
+        Apply(player, PlayerStates.ClothingCelsius, player.State.ReadNumber(PlayerStates.ClothingCelsius));
     }
 
     private void OnChanged(string bagName, string key, object? value)
@@ -48,14 +46,14 @@ internal sealed class PlayerEquipment
 
     private void Apply(Player player, string key, float? number)
     {
-        CharacterState? character = _characters.Find(PlayerIdentity.CharacterIdOf(player));
+        CharacterState? character = _characters.Find(player);
 
         if (character is null)
             return;
 
         float value = Math.Max(0f, number ?? 0f);
 
-        if (key == CarriedKgKey)
+        if (key == PlayerStates.CarriedKg)
             character.Gauges.Get(_loadGaugeId).SetValue(value);
         else
             character.Wear(value);

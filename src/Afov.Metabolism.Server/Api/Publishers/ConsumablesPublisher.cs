@@ -9,18 +9,10 @@ using Afov.Metabolism.Core.Treatment;
 
 using CitizenFX.Core;
 
-using Newtonsoft.Json;
-using Newtonsoft.Json.Serialization;
-
 namespace Afov.Metabolism.Server.Api.Publishers;
 
 internal sealed class ConsumablesPublisher
 {
-    private static readonly JsonSerializerSettings JsonSettings = new()
-    {
-        ContractResolver = new CamelCasePropertyNamesContractResolver(),
-    };
-
     private readonly Player _player;
     private readonly IReadOnlyList<Consumable> _consumables;
     private readonly IInventoryGateway _inventory;
@@ -41,7 +33,7 @@ internal sealed class ConsumablesPublisher
     {
         IEnumerable<ConsumableDto> items = _consumables.Select(
             consumable => new ConsumableDto(consumable.Id,  _inventory.CountOf(characterId, consumable.Id)));
-        string json = JsonConvert.SerializeObject(items, JsonSettings);
+        string json = JsonPayload.From(items);
 
         if (json == _lastPublished)
             return;
