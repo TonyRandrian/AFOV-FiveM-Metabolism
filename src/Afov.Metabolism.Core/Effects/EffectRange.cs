@@ -25,6 +25,6 @@ public sealed class EffectRange
     {
         float progress = (value - Start) / (Full - Start);
 
-        return Math.Max(0f, Math.Min(1f, progress)) * Strength;
+        return Numbers.Clamp(progress, 0f, 1f) * Strength;
     }
 }

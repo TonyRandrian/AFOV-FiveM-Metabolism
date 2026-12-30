@@ -16,22 +16,7 @@ public sealed class ActivityGaugesSystem : ISimulationSystem
 
     public ActivityGaugesSystem(IEnumerable<ActivityGaugeRule> rules)
     {
-        Guard.NotNull(rules, nameof(rules));
-
-        HashSet<string> seenGaugeIds = [with(StringComparer.OrdinalIgnoreCase)];
-        List<ActivityGaugeRule> ordered = [];
-
-        foreach (ActivityGaugeRule rule in rules)
-        {
-            Guard.NotNull(rule, nameof(rules));
-
-            if (!seenGaugeIds.Add(rule.GaugeId))
-                throw new ArgumentException($"Gauge '{rule.GaugeId}' has two activity rules", nameof(rules));
-
-            ordered.Add(rule);
-        }
-
-        _rules = [.. ordered];
+        _rules = Guard.UniqueBy(rules, rule => rule.GaugeId, nameof(rules));
     }
 
     public void Update(CharacterState state, TickContext context)

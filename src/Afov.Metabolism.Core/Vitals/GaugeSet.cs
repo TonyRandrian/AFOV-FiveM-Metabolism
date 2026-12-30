@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 
 using Afov.Metabolism.Core.Common;
 
@@ -15,34 +16,14 @@ public sealed class GaugeSet
 
     public GaugeSet(IEnumerable<Gauge> gauges)
     {
-        Guard.NotNull(gauges, nameof(gauges));
-
-        _gaugesById = [with(StringComparer.OrdinalIgnoreCase)];
-        List<Gauge> ordered = [];
-
-        foreach (Gauge gauge in gauges)
-        {
-            Guard.NotNull(gauge, nameof(gauges));
-
-            if (_gaugesById.ContainsKey(gauge.Id))
-                throw new ArgumentException($"Duplicate gauge id '{gauge.Id}'.", nameof(gauges));
-
-            _gaugesById.Add(gauge.Id, gauge);
-            ordered.Add(gauge);
-        }
-
-        _gauges = [.. ordered];
+        _gauges = Guard.UniqueBy(gauges, gauge => gauge.Id, nameof(gauges));
+        _gaugesById = _gauges.ToDictionary(gauge => gauge.Id, StringComparer.OrdinalIgnoreCase);
     }
 
     public static GaugeSet CreateNew(IEnumerable<GaugeDefinition> definitions)
     {
-        Guard.NotNull(definitions, nameof(definitions));
-
-        List<Gauge> gauges = [];
-        foreach (GaugeDefinition definition in definitions)
-            gauges.Add(new Gauge(definition));
-
-        return new GaugeSet(gauges);
+        return new GaugeSet(Guard.NotNull(definitions, 
+            nameof(definitions)).Select(definition => new Gauge(definition)));
     }
 
     public Gauge? Find(string id)

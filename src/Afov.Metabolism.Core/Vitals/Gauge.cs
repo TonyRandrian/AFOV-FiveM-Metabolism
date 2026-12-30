@@ -54,6 +54,6 @@ public sealed class Gauge
 
     private float Clamp(float value)
     {
-        return Math.Max(Definition.Min, Math.Min(Definition.Max, value));
+        return Numbers.Clamp(value, Definition.Min, Definition.Max);
     }
 }

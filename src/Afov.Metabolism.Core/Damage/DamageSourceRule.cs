@@ -23,7 +23,7 @@ public sealed class DamageSourceRule
         Source = Guard.NotBlank(source, nameof(source));
         Multiplier = Guard.NotNegative(multiplier, nameof(multiplier));
         UseBone = useBone;
-        Zones = [..Guard.NotNull(zones, nameof(zones)).Select(zone => Guard.NotNull(zone, nameof(zones)))];
+        Zones = Guard.NoneNull(zones, nameof(zones));
 
         if (UseBone && Zones.Count > 0)
             throw new ArgumentException($"Damage source '{Source}' uses the bone hit, it cannot also share zones", nameof(zones));

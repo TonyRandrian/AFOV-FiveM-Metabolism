@@ -15,11 +15,7 @@ public sealed class SimulationPipeline
 
     public SimulationPipeline(IEnumerable<ISimulationSystem> systems)
     {
-        Guard.NotNull(systems, nameof(systems));
-
-        _systems = [.. systems
-            .Select(system => Guard.NotNull(system, nameof(systems)))
-            .OrderBy(system => system.Phase)];
+        _systems = [.. Guard.NoneNull(systems, nameof(systems)).OrderBy(system => system.Phase)];
     }
 
     public void Run(CharacterState state, TickContext context)

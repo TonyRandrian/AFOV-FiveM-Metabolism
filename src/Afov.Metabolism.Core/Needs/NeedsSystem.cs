@@ -17,22 +17,7 @@ public sealed class NeedsSystem : ISimulationSystem
 
     public NeedsSystem(IEnumerable<NeedDrainRate> rates)
     {
-        Guard.NotNull(rates, nameof(rates));
-
-        HashSet<string> seenGaugeIds = [with(StringComparer.OrdinalIgnoreCase)];
-        List<NeedDrainRate> ordered = [];
-
-        foreach (NeedDrainRate rate in rates)
-        {
-            Guard.NotNull(rate, nameof(rates));
-
-            if (!seenGaugeIds.Add(rate.GaugeId))
-                throw new ArgumentException($"Duplicate need for gauge '{rate.GaugeId}'.", nameof(rates));
-
-            ordered.Add(rate);
-        }
-
-        _rates = [.. ordered];
+        _rates = Guard.UniqueBy(rates, rate => rate.GaugeId, nameof(rates));
     }
 
     public void Update(CharacterState state, TickContext context)

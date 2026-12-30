@@ -1,5 +1,4 @@
 ﻿using System.Collections.Generic;
-using System.Linq;
 
 using Afov.Metabolism.Core.Characters;
 using Afov.Metabolism.Core.Common;
@@ -16,9 +15,7 @@ public sealed class GaugeEffectsSystem : ISimulationSystem
 
     public GaugeEffectsSystem(IEnumerable<GaugeEffectRule> rules)
     {
-        Guard.NotNull(rules, nameof(rules));
-
-        _rules = [.. rules.Select(rule => Guard.NotNull(rule, nameof(rules)))];
+        _rules = Guard.NoneNull(rules, nameof(rules));
     }
 
     public void Update(CharacterState state, TickContext context)

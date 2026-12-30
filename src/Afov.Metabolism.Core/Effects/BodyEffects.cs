@@ -38,8 +38,7 @@ public sealed class BodyEffects
 
     public void Apply(BodyEffect effect, float intensity)
     {
-        float value = Math.Max(0f, Math.Min(1f,
-            Guard.Finite(intensity, nameof(intensity))));
+        float value = Numbers.Clamp(Guard.Finite(intensity, nameof(intensity)), 0f, 1f);
 
         switch (effect)
         {
