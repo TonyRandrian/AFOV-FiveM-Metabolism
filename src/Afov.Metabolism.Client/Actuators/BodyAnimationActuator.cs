@@ -116,12 +116,19 @@ internal sealed class BodyAnimationActuator
             KeepOnGround(ped);
 
         AnimationOptions options = isLooped ? AnimationOptions.Loop
-                                    : isLastClip ? AnimationOptions.PlayOnce
-                                    : AnimationOptions.HoldLastFrame;
+            : isLastClip ? AnimationOptions.PlayOnce
+            : AnimationOptions.HoldLastFrame;
+
+        if (_loopLastClip)
+            options |= AnimationOptions.NotInterruptible;
+
+        /// The loop plays over the fall, which stays underneath and hides the standing pose
+        if (isLooped)
+            options |= AnimationOptions.OverPlayerActions;
 
         clip.Play(
             ped,
-            _loopLastClip ? options | GroundOptions : options,
+            options,
             isLooped ? AnimationClip.SmoothBlend : AnimationClip.NormalBlend);
 
         if (isLooped)
