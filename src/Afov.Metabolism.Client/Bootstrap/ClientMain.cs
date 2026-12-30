@@ -27,12 +27,14 @@ public sealed class ClientMain : BaseScript
         DamageSensor damage = new();
         BodyAnimationActuator animation = new();
         ControlRestrictionActuator controls = new(animation);
+        GroundShootingActuator groundShooting = new(animation, controls);
         DeathActuator death = new(animation);
         BladderAccidentActuator accident = new(animation);
 
         new EffectsListener(shiver, screenBlur, movementSpeed, controls, nui).Start(EventHandlers);
         new AnimationsListener(walkStyle, animation).Start(EventHandlers);
         new LifeListener(death, accident).Start(EventHandlers);
+        new GroundShotListener(groundShooting).Start(EventHandlers);
         damage.Register(EventHandlers);
 
         Tick += shiver.OnTickAsync;
@@ -44,6 +46,7 @@ public sealed class ClientMain : BaseScript
         Tick += accident.OnTickAsync;
         Tick += activity.OnTickAsync;
         Tick += controls.OnTickAsync;
+        Tick += groundShooting.OnTickAsync;
         Tick += life.OnTickAsync;
         Tick += damage.OnTickAsync;
         Tick += hud.OnTickAsync;

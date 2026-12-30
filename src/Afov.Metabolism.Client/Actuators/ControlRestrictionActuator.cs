@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 
 using static CitizenFX.Core.Native.API;
+
 using CitizenFX.Core.Native;
 
 namespace Afov.Metabolism.Client.Actuators;
@@ -23,6 +24,7 @@ internal sealed class ControlRestrictionActuator
     private const int MeleeAlternateControl = 142;
     private const int EnterVehicleControl = 23;
     private const int CoverControl = 44;
+    private const int ReloadControl = 45;
     private const int Firearms = 4;
 
     private static readonly int[] GroundControls =
@@ -30,9 +32,8 @@ internal sealed class ControlRestrictionActuator
             SprintControl, JumpControl, MoveLeftRightControl, MoveUpDownControl,
             EnterVehicleControl, CoverControl,
             MeleeLightControl, MeleeHeavyControl, MeleeAlternateControl,
+            AimControl, AttackControl, Attack2Control, ReloadControl,
         ];
-
-    private static readonly int[] WeaponControls = [AimControl, AttackControl, Attack2Control];
 
 
     private static readonly Dictionary<string, int[]> ControlsByRestriction = new()
@@ -62,17 +63,19 @@ internal sealed class ControlRestrictionActuator
             .Distinct()];
     }
 
+    public bool CanShoot(int ped)
+    {
+        return IsPedArmed(ped, Firearms)
+            && !_disabledControls.Contains(AimControl)
+            && !_disabledControls.Contains(AttackControl);
+    }
+
     public Task OnTickAsync()
     {
         Disable(_disabledControls);
 
         if (_bodyAnimation.IsOnGround)
-        {
             Disable(GroundControls);
-
-            if (!IsPedArmed(PlayerPedId(), Firearms))
-                Disable(WeaponControls);
-        }
 
         return Task.FromResult(0);
     }

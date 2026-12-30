@@ -78,6 +78,7 @@ public sealed class ServerMain : BaseScript
         connection.Register(EventHandlers);
         new ActivityController(characters).Register(EventHandlers);
         new DamageController(characters, damage).Register(EventHandlers);
+        new GroundShotController(characters).Register(EventHandlers);
         new LifeController(characters, equipment, MetabolismConfig.HealthGaugeId).Register(EventHandlers);
         new TreatmentController(characters, treatment, clientSubscriptions).Register(EventHandlers);
         new PublicApiController(characters, Players, _logger).Register(EventHandlers);
