@@ -15,7 +15,7 @@ internal sealed class BladderAccidentActuator
 {
     private const int IntervalMilliseconds = 500;
     private const int PlayerNotNearby = -1;
-    private const int IdleMilliseconds = 3000;
+    private const int HoldingMilliseconds = 2000;
     private const int WetMilliseconds = 120000;
     private const float WetHeight = 1f;
     private const int PuddleDecal = 9000;
@@ -26,9 +26,11 @@ internal sealed class BladderAccidentActuator
     private const int PuddleGrowthSteps = 20;
     private const int PuddleStepMilliseconds = 400;
 
-    private static readonly AnimationClip Enter = new("anim@scripted@ulp_missions@injured_agent@/enter");
-    private static readonly AnimationClip Idle = new("anim@scripted@ulp_missions@injured_agent@/idle");
-    private static readonly AnimationClip Exit = new("anim@scripted@ulp_missions@injured_agent@/exit");
+    private static readonly AnimationClip[] Clips =
+        [
+            new("misscarsteal4@toilet/desperate_toilet_idle_c"),
+            new("clothingtrousers/try_trousers_negative_c"),
+        ];
 
     private readonly BodyAnimationActuator _bodyAnimation;
     private readonly Dictionary<int, int> _wetUntil = [];
@@ -48,8 +50,7 @@ internal sealed class BladderAccidentActuator
 
         int ped = GetPlayerPed(player);
 
-        _wetUntil[serverId] = GetGameTimer() + WetMilliseconds;
-        _ = GrowPuddleAsync(ped);
+        _ = WetAsync(serverId, ped);
 
         if (player == PlayerId())
             _ = AnimateAsync(ped);
@@ -70,20 +71,35 @@ internal sealed class BladderAccidentActuator
         }
     }
 
-    private async Task AnimateAsync(int ped)
+    private async Task WetAsync(int serverId, int ped)
     {
-        if (!AnimationPlayer.IsSafeToPlay(ped) || !await Enter.LoadAsync())
+        await BaseScript.Delay(HoldingMilliseconds);
+
+        if (!DoesEntityExist(ped))
             return;
 
-        _bodyAnimation.PauseFor(Enter.DurationMilliseconds + IdleMilliseconds + Exit.DurationMilliseconds);
+        _wetUntil[serverId] = GetGameTimer() + WetMilliseconds;
+        await GrowPuddleAsync(ped);
+    }
 
-        Enter.Play(ped, AnimationClip.HoldLastFrame);
-        await BaseScript.Delay(Enter.DurationMilliseconds);
+    private async Task AnimateAsync(int ped)
+    {
+        foreach (AnimationClip clip in Clips)
+        {
+            if (!await clip.LoadAsync())
+                return;
+        }
 
-        Idle.Play(ped, AnimationClip.Loop);
-        await BaseScript.Delay(IdleMilliseconds);
+        _bodyAnimation.PauseFor(Clips.Sum(clip => clip.DurationMilliseconds));
 
-        Exit.Play(ped, AnimationClip.PlayOnce);
+        foreach (AnimationClip clip in Clips)
+        {
+            if (_bodyAnimation.IsOnGround || !AnimationPlayer.IsSafeToPlay(ped))
+                return;
+
+            clip.Play(ped, AnimationClip.PlayOnce);
+            await BaseScript.Delay(clip.DurationMilliseconds);
+        }
     }
 
     private static async Task GrowPuddleAsync(int ped)
