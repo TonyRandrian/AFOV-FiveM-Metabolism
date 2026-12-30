@@ -15,7 +15,7 @@ internal static class AssetLoader
 
     public static Task<bool> LoadAnimationsAsync(string dictionary)
     {
-        return LoadAsync(dictionary, RequestClipSet, HasClipSetLoaded);
+        return LoadAsync(dictionary, RequestAnimDict, HasAnimDictLoaded);
     }
 
     public static Task<bool> LoadWalkStyleAsync(string clipSet)
