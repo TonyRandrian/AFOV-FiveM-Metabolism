@@ -56,6 +56,29 @@ internal sealed class GroundShootingActuator
             Shoot(ped);
     }
 
+    /// The game does not send these shots to the other players,
+    /// they draw them with a harmless bullet
+    public void Show(int serverId, Vector3 target)
+    {
+        if (Peds.FindByServerId(serverId) is not int ped || ped == PlayerPedId())
+            return;
+
+        int weapon = GetCurrentPedWeaponEntityIndex(ped);
+
+        if (weapon == NoEntity)
+            return;
+
+        Vector3 muzzle = GetWorldPositionOfEntityBone(weapon,
+            GetEntityBoneIndexByName(weapon, MuzzleBone));
+        Vector3 end = muzzle + Vector3.Normalize(target - muzzle);
+
+        ShootSingleBulletBetweenCoordsIgnoreEntity(
+            muzzle.X, muzzle.Y, muzzle.Z,
+            end.X, end.Y, end.Z,
+            NoDamage, true, SelectedWeapon(ped), ped,
+            true, false, WeaponDefaultSpeed, ped);
+    }
+
     private void Shoot(int ped)
     {
         uint weapon = SelectedWeapon(ped);
@@ -70,7 +93,7 @@ internal sealed class GroundShootingActuator
         SetPedShootsAtCoord(ped, target.X, target.Y, target.Z, true);
         BaseScript.TriggerServerEvent(SyncEvents.GroundShotFired, target.X, target.Y, target.Z);
 
-        _nextShotTime = GetGameTimer() + (int)(GetWeaponTimeBetweenShots(weapon) * 1000f)
+        _nextShotTime = GetGameTimer() + (int)(GetWeaponTimeBetweenShots(weapon) * 1000f);
     }
 
     private void Reload(int ped)
