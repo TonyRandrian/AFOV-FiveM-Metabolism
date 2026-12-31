@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 using Afov.Metabolism.Core.Characters;
 using Afov.Metabolism.Core.Common;

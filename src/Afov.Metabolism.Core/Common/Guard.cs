@@ -28,7 +28,7 @@ internal static class Guard
         foreach (T value in all)
         {
             if (!seenIds.Add(idOf(value)))
-                throw new ArgumentException($"'{idOf(value)}' id defined twice", paramName);
+                throw new ArgumentException($"'{idOf(value)}' is defined twice", paramName);
         }
 
         return all;

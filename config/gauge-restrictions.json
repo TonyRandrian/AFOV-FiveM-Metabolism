@@ -7,7 +7,7 @@
   {
     "gaugeId": "LeftLeg",
     "minState": "Critical",
-    "restrictions": "NoSprint"
+    "restrictions": "NoSprint, NoMelee"
   },
   {
     "gaugeId": "LeftLeg",
@@ -17,7 +17,7 @@
   {
     "gaugeId": "RightLeg",
     "minState": "Critical",
-    "restrictions": "NoSprint"
+    "restrictions": "NoSprint, NoMelee"
   },
   {
     "gaugeId": "RightLeg",
@@ -27,7 +27,7 @@
   {
     "gaugeId": "Torso",
     "minState": "Critical",
-    "restrictions": "NoSprint"
+    "restrictions": "NoSprint, NoMelee"
   },
   {
     "gaugeId": "Torso",

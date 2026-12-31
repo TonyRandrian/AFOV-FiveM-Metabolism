@@ -1,6 +1,4 @@
-﻿using System;
-
-using Afov.Metabolism.Core.Common;
+﻿using Afov.Metabolism.Core.Common;
 
 namespace Afov.Metabolism.Core.Vitals;
 
