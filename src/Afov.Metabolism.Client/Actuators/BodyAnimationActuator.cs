@@ -21,6 +21,7 @@ internal sealed class BodyAnimationActuator
 
     private AnimationClip[] _clips = [];
     private bool _loopLastClip;
+    private bool _canMove;
     private int _repeatMilliseconds;
     private int _nextClip;
     private int _nextPlayTime;
@@ -28,18 +29,26 @@ internal sealed class BodyAnimationActuator
     private int _groundedPed = NoPed;
 
     public bool IsOnGround => _groundedPed != NoPed;
+    /// A looped animation puts the character on the ground, except when the player can move
+    private bool LiesDown => _loopLastClip && !_canMove;
 
 
-    public void SetAnimation(IEnumerable<string> clipPaths, bool loopLastClip, float intervalSeconds)
+    public void SetAnimation(
+        IEnumerable<string> clipPaths,
+        bool loopLastClip,
+        bool canMove,
+        float intervalSeconds)
     {
         AnimationClip[] clips = [.. clipPaths.Select(AnimationClip.Parse)];
-        bool staysOnGround = IsOnGround && loopLastClip;
 
         _loopLastClip = loopLastClip;
+        _canMove = canMove;
         _repeatMilliseconds = (int)(intervalSeconds * 1000f);
 
         if (HasSameClips(clips))
             return;
+
+        bool staysOnGround = IsOnGround && LiesDown;
 
         if (!staysOnGround)
         {
@@ -84,16 +93,24 @@ internal sealed class BodyAnimationActuator
         if (_clips.Length == 0)
             return;
 
-        if (_loopLastClip && IsPedGettingUp(ped))
+        if (LiesDown && IsPedGettingUp(ped))
             SkipToLastClip();
 
-        if (GetGameTimer() >= _nextPlayTime && CanPlay(ped))
+        bool canPlay = CanPlay(ped);
+
+        /// This animation stays above the others: 
+        /// it must leave as soon as the body does something else
+        if (_canMove && !canPlay)
+            Stop(ped, _clips.Where(clip => clip.IsPlaying(ped)),
+                AnimationClip.SmoothBlend);
+
+        if (canPlay && GetGameTimer() >= _nextPlayTime)
             await PlayNextClipAsync(ped);
     }
 
     private bool CanPlay(int ped)
     {
-        return _loopLastClip
+        return LiesDown
             ? AnimationPlayer.CanLieDown(ped)
             : AnimationPlayer.IsSafeToPlay(ped) && GetGameTimer() >= _pausedUntil;
     }
@@ -112,15 +129,18 @@ internal sealed class BodyAnimationActuator
         if (!await clip.LoadAsync() || clips != _clips)
             return;
 
-        if (_loopLastClip)
+        if (LiesDown)
             KeepOnGround(ped);
 
         AnimationOptions options = isLooped ? AnimationOptions.Loop
             : isLastClip ? AnimationOptions.PlayOnce
             : AnimationOptions.HoldLastFrame;
 
-        if (_loopLastClip)
+        if (LiesDown)
             options |= AnimationOptions.NotInterruptible;
+
+        if (_canMove)
+            options |= AnimationOptions.WhileMoving;
 
         /// The loop plays over the fall, which stays underneath and hides the standing pose
         if (isLooped)
@@ -129,7 +149,7 @@ internal sealed class BodyAnimationActuator
         clip.Play(
             ped,
             options,
-            isLooped ? AnimationClip.SmoothBlend : AnimationClip.NormalBlend);
+            isLooped || _canMove ? AnimationClip.SmoothBlend : AnimationClip.NormalBlend);
 
         if (isLooped)
             return;
@@ -181,9 +201,12 @@ internal sealed class BodyAnimationActuator
         return clips.Select(clip => clip.Path).SequenceEqual(_clips.Select(clip => clip.Path));
     }
 
-    private static void Stop(int ped, IEnumerable<AnimationClip> clips)
+    private static void Stop(
+        int ped,
+        IEnumerable<AnimationClip> clips,
+        float blendOut = AnimationClip.NormalBlend)
     {
         foreach (AnimationClip clip in clips)
-            clip.Stop(ped);
+            clip.Stop(ped, blendOut);
     }
 }

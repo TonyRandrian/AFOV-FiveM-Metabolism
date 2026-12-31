@@ -2,10 +2,9 @@
 
 using Afov.Metabolism.Client.Animations;
 
-using static CitizenFX.Core.Native.API;
-
 using CitizenFX.Core;
-using CitizenFX.Core.Native;
+
+using static CitizenFX.Core.Native.API;
 
 namespace Afov.Metabolism.Client.Actuators;
 
@@ -15,7 +14,6 @@ internal sealed class ShiverActuator
     private const string CameraShake = "ROAD_VIBRATION_SHAKE";
     private const float MaxShakeAmplitude = 0.6f;
     private const int AnimationIntervalMilliseconds = 15000;
-    private const AnimationOptions WhileMoving = AnimationOptions.UpperBodyOnly | AnimationOptions.OverPlayerActions;
 
     private static readonly AnimationClip Shivering = new("amb@world_human_bum_standing@twitchy@idle_a", "idle_a");
 
@@ -66,7 +64,7 @@ internal sealed class ShiverActuator
 
         _nextAnimationTime = GetGameTimer() + AnimationIntervalMilliseconds;
 
-        if (await AnimationPlayer.PlayAsync(Shivering, WhileMoving,
+        if (await AnimationPlayer.PlayAsync(Shivering, AnimationOptions.WhileMoving,
             AnimationClip.SmoothBlend, AnimationClip.SmoothBlend))
             _isAnimating = true;
     }

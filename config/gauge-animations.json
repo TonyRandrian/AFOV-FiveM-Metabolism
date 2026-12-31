@@ -73,9 +73,10 @@
     "gaugeId": "LeftArm",
     "minState": "Critical",
     "animationClips": [
-      "random@chasethieves1/struggle_loop_a_shopkeeper"
+      "amb@world_human_hang_out_street@female_hold_arm@base/base"
     ],
-    "intervalSeconds": 25,
+    "loopLastClip": true,
+    "canMove": true,
     "priority": 75
   },
   {
@@ -91,9 +92,10 @@
     "gaugeId": "RightArm",
     "minState": "Critical",
     "animationClips": [
-      "random@chasethieves1/struggle_loop_a_shopkeeper"
+      "amb@world_human_leaning@female@wall@back@holding_elbow@base/base"
     ],
-    "intervalSeconds": 25,
+    "loopLastClip": true,
+    "canMove": true,
     "priority": 75
   },
   {
@@ -110,9 +112,9 @@
   },
   {
     "gaugeId": "RightLeg",
-    "minState": "Critical",
-    "walkStyle": "move_heist_lester",
-    "priority": 70
+    "minState": "Low",
+    "walkStyle": "move_m@injured",
+    "priority": 50
   },
   {
     "gaugeId": "RightLeg",

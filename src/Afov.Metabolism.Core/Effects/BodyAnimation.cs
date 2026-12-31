@@ -12,13 +12,19 @@ public sealed class BodyAnimation
 
     public IReadOnlyList<string> Clips { get; }
     public bool LoopLastClip { get; }
+    public bool CanMove { get; }
     public float IntervalSeconds { get; }
 
 
-    public BodyAnimation(IEnumerable<string> clips, bool loopLastClip, float intervalSeconds)
+    public BodyAnimation(
+        IEnumerable<string> clips, 
+        bool loopLastClip,
+        bool canMove,
+        float intervalSeconds)
     {
         Clips = [.. Guard.NotNull(clips, nameof(clips)).Select(EnsureClipPath)];
         LoopLastClip = loopLastClip;
+        CanMove = canMove;
         IntervalSeconds = Guard.NotNegative(intervalSeconds, nameof(intervalSeconds));
 
         if (Clips.Count == 0)

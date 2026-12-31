@@ -12,4 +12,6 @@ internal enum AnimationOptions
     NotInterruptible = 8,
     UpperBodyOnly = 16,
     OverPlayerActions = 32,
+    /// The legs stay free: the player can walk and run
+    WhileMoving = UpperBodyOnly | OverPlayerActions,
 }

@@ -23,12 +23,12 @@ internal sealed class AnimationsListener
 
     public void Start(EventHandlerDictionary eventHandlers)
     {
-        eventHandlers[SyncEvents.AnimationsUpdated] += new Action<string, List<object>, bool, float>(OnAnimationsUpdated);
+        eventHandlers[SyncEvents.AnimationsUpdated] += new Action<string, List<object>, bool, bool, float>(OnAnimationsUpdated);
     }
 
-    private void OnAnimationsUpdated(string walkStyle, List<object> clips, bool loopLastClip, float intervalSeconds)
+    private void OnAnimationsUpdated(string walkStyle, List<object> clips, bool loopLastClip, bool canMove, float intervalSeconds)
     {
         _walkStyle.SetWalkStyle(walkStyle);
-        _animation.SetAnimation(clips.Cast<string>(), loopLastClip, intervalSeconds);
+        _animation.SetAnimation(clips.Cast<string>(), loopLastClip, canMove, intervalSeconds);
     }
 }

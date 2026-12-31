@@ -84,6 +84,7 @@ internal sealed class EffectsPublisher
             effects.WalkStyle ?? string.Empty,
             clips,
             effects.Animation?.LoopLastClip ?? false,
+            effects.Animation?.CanMove ?? false,
             effects.Animation?.IntervalSeconds ?? 0f);
     }
 

@@ -19,6 +19,8 @@ internal sealed class GaugeAnimationRuleJson
 
     public bool LoopLastClip { get; set; }
 
+    public bool CanMove { get; set; }
+
     public float IntervalSeconds { get; set; }
 
     [JsonProperty(Required = Required.Always)]
@@ -29,7 +31,7 @@ internal sealed class GaugeAnimationRuleJson
     {
         BodyAnimation? animation = AnimationClips is null
             ? null
-            : new BodyAnimation(AnimationClips, LoopLastClip, IntervalSeconds);
+            : new BodyAnimation(AnimationClips, LoopLastClip, CanMove, IntervalSeconds);
 
         return new GaugeAnimationRule(GaugeId, MinState, WalkStyle, animation, Priority);
     }
