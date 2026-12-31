@@ -53,13 +53,12 @@ public sealed class ServerMain : BaseScript
         IMetabolismConfigSource configSource = new JsonMetabolismConfigSource(path => API.LoadResourceFile(resourceName, path));
         MetabolismConfig config = configSource.Load();
 
+        DatabaseThread database = StartDatabaseThread(resourceName);
         string connectionString = API.GetConvar(DatabaseConvar, string.Empty);
 
         if (connectionString.Length > 0)
-            StartDatabase(connectionString, resourceName, config.Gauges);
-        else
-            _logger.Warning($"No database: {DatabaseConvar} is not set, characters are kept in memory only");
-
+            PrepareDatabase(database, connectionString, config.Gauges);
+        
         SimulationPipeline pipeline = new(
         [
             new NeedsSystem(config.NeedRates),
@@ -74,7 +73,9 @@ public sealed class ServerMain : BaseScript
             new GaugeRestrictionsSystem(config.GaugeRestrictions)
         ]);
 
-        ActiveCharacters characters = new(new InMemoryCharacterRepository(), new CharacterFactory(config.Gauges, MetabolismConfig.HealthGaugeId));
+        ActiveCharacters characters = new();
+        CharacterFactory factory = new(config.Gauges, MetabolismConfig.HealthGaugeId);
+        CharacterPersistence persistence = new(characters, factory, new InMemoryCharacterRepository(), database);
         SimulationRunner runner = new(characters, pipeline, _logger);
 
         InMemoryInventory inventory = new();
@@ -86,7 +87,7 @@ public sealed class ServerMain : BaseScript
         PlayerEquipment equipment = new(characters, Players, MetabolismConfig.LoadGaugeId);
         equipment.Listen();
 
-        ConnectionController connection = new(characters, clientSubscriptions, equipment, _logger);
+        ConnectionController connection = new(persistence, clientSubscriptions, equipment, _logger);
         connection.JoinAlreadyConnected(Players);
 
         connection.Register(EventHandlers);
@@ -107,28 +108,34 @@ public sealed class ServerMain : BaseScript
         _logger.Info($"Started with {config.Gauges.Count} gauges and {pipeline.Systems.Count} simulation systems.");
     }
 
-    private void StartDatabase(
-        string connectionString,
-        string resourceName,
-        IReadOnlyList<GaugeDefinition> gauges)
+    private DatabaseThread StartDatabaseThread(string resourceName)
     {
-        NpgsqlDataSource dataSource = NpgsqlDataSource.Create(connectionString);
-        DatabaseMigrator migrator = new(dataSource);
-        GaugeTable gaugeTable = new(dataSource, gauges);
         DatabaseThread database = new(_logger);
-
-        database.Send(migrator.Migrate, scripts => _logger.Info($"Database ready, {scripts.Count} new script(s) applied"));
-        database.Send(gaugeTable.FindDifferences, differences =>
-        {
-            foreach (string difference in differences)
-                _logger.Error(difference);
-        });
 
         Tick += database.OnTickAsync;
         EventHandlers["onResourceStop"] += new Action<string>(stoppedResource =>
         {
             if (stoppedResource == resourceName)
                 database.Stop(DatabaseStopTimeout);
+        });
+
+        return database;
+    }
+
+    private void PrepareDatabase(
+       DatabaseThread database,
+       string connectionString,
+       IReadOnlyList<GaugeDefinition> gauges)
+    {
+        NpgsqlDataSource dataSource = NpgsqlDataSource.Create(connectionString);
+        DatabaseMigrator migrator = new(dataSource);
+        GaugeTable gaugeTable = new(dataSource, gauges);
+
+        database.Send(migrator.Migrate, scripts => _logger.Info($"Database ready, {scripts.Count} new script(s) applied"));
+        database.Send(gaugeTable.FindDifferences, differences =>
+        {
+            foreach (string difference in differences)
+                _logger.Error(difference);
         });
     }
 }

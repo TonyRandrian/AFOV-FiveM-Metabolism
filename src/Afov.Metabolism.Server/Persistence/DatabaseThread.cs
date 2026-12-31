@@ -43,6 +43,12 @@ internal sealed class DatabaseThread
         });
     }
 
+    /// For a request without an answer
+    public void Send(Action request)
+    {
+        _requests.Add(request);
+    }
+
     public async Task OnTickAsync()
     {
         await BaseScript.Delay(DeliveryIntervalMilliseconds);

@@ -1,9 +1,10 @@
-﻿using Afov.Metabolism.Core.Characters;
+﻿using Afov.Metabolism.Core.Characters.Snapshot;
 
 namespace Afov.Metabolism.Core.Ports;
 
 public interface ICharacterRepository
 {
-    CharacterState? Load(string characterId);
-    void Save(string characterId, CharacterState state);
+    /// Returns null when the character was never saved
+    CharacterSnapshot? Load(string characterId);
+    void Save(string characterId, CharacterSnapshot snapshot);
 }

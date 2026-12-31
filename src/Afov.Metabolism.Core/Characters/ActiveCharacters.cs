@@ -2,51 +2,32 @@
 using System.Collections.Generic;
 
 using Afov.Metabolism.Core.Common;
-using Afov.Metabolism.Core.Ports;
 
 namespace Afov.Metabolism.Core.Characters;
 
+/// The characters that are in the game right now
 public sealed class ActiveCharacters
 {
     private readonly Dictionary<string, CharacterState> _characters = [with(StringComparer.Ordinal)];
-    private readonly ICharacterRepository _repository;
-    private readonly CharacterFactory _factory;
 
     public IReadOnlyDictionary<string, CharacterState> All => _characters;
 
 
-    public ActiveCharacters(ICharacterRepository repository, CharacterFactory factory)
-    {
-        _repository = Guard.NotNull(repository, nameof(repository));
-        _factory = Guard.NotNull(factory, nameof(factory));
-    }
-
-    public CharacterState Join(string characterId)
+    public void Add(string characterId, CharacterState state)
     {
         Guard.NotBlank(characterId, nameof(characterId));
+        Guard.NotNull(state, nameof(state));
 
-        if (_characters.TryGetValue(characterId, out CharacterState? active))
-            return active;
-
-        CharacterState state = _repository.Load(characterId) ?? _factory.CreateNew();
         _characters.Add(characterId, state);
-
-        return state;
     }
 
-    public  bool Leave(string characterId)
+    /// Returns the removed character, or null when it was not in the game
+    public CharacterState? Remove(string characterId)
     {
-        Guard.NotBlank(characterId, nameof(characterId));
-
-        if (!_characters.TryGetValue(characterId, out CharacterState? state))
-            return false;
-
-        state.GaugeChanges.StopEndless();
-
-        _repository.Save(characterId, state);
+        CharacterState? state = Find(characterId);
         _characters.Remove(characterId);
 
-        return true;
+        return state;
     }
 
     public CharacterState? Find(string characterId)

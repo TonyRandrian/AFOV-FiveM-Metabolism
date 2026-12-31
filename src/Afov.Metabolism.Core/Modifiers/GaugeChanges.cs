@@ -27,11 +27,6 @@ public sealed class GaugeChanges
         _active.RemoveAll(active => HasId(active, id));
     }
 
-    public void StopEndless()
-    {
-        _active.RemoveAll(active => active.IsEndless);
-    }
-
     public void Clear()
     {
         _active.Clear();
