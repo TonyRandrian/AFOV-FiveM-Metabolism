@@ -8,6 +8,10 @@
   <ItemGroup>
     <PackageReference Include="CitizenFX.Core.Server" Version="1.0.26803" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageReference Include="Npgsql" Version="8.0.9" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\sql\*.sql" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Afov.Metabolism.Core\Afov.Metabolism.Core.csproj" />

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 using Afov.Metabolism.Core.Characters;
 using Afov.Metabolism.Core.Damage;
@@ -10,6 +11,7 @@ using Afov.Metabolism.Core.Modifiers;
 using Afov.Metabolism.Core.Needs;
 using Afov.Metabolism.Core.Simulation;
 using Afov.Metabolism.Core.Treatment;
+using Afov.Metabolism.Core.Vitals;
 using Afov.Metabolism.Server.Api.Commands;
 using Afov.Metabolism.Server.Api.Controllers;
 using Afov.Metabolism.Server.Api.Publishers;
@@ -22,11 +24,16 @@ using Afov.Metabolism.Server.Persistence;
 using CitizenFX.Core;
 using CitizenFX.Core.Native;
 
+using Npgsql;
+
 namespace Afov.Metabolism.Server.Bootstrap;
 
 public sealed class ServerMain : BaseScript
 {
+    private const string DatabaseConvar = "afov_metabolism_database";
+    private static readonly TimeSpan DatabaseStopTimeout = TimeSpan.FromSeconds(5);
     private readonly CitizenFxLogger _logger = new();
+
 
     public ServerMain()
     {
@@ -45,6 +52,13 @@ public sealed class ServerMain : BaseScript
         string resourceName = API.GetCurrentResourceName();
         IMetabolismConfigSource configSource = new JsonMetabolismConfigSource(path => API.LoadResourceFile(resourceName, path));
         MetabolismConfig config = configSource.Load();
+
+        string connectionString = API.GetConvar(DatabaseConvar, string.Empty);
+
+        if (connectionString.Length > 0)
+            StartDatabase(connectionString, resourceName, config.Gauges);
+        else
+            _logger.Warning($"No database: {DatabaseConvar} is not set, characters are kept in memory only");
 
         SimulationPipeline pipeline = new(
         [
@@ -91,5 +105,30 @@ public sealed class ServerMain : BaseScript
         Tick += new SimulationTicker(runner, ambientTemperature, clientSubscriptions).OnTickAsync;
 
         _logger.Info($"Started with {config.Gauges.Count} gauges and {pipeline.Systems.Count} simulation systems.");
+    }
+
+    private void StartDatabase(
+        string connectionString,
+        string resourceName,
+        IReadOnlyList<GaugeDefinition> gauges)
+    {
+        NpgsqlDataSource dataSource = NpgsqlDataSource.Create(connectionString);
+        DatabaseMigrator migrator = new(dataSource);
+        GaugeTable gaugeTable = new(dataSource, gauges);
+        DatabaseThread database = new(_logger);
+
+        database.Send(migrator.Migrate, scripts => _logger.Info($"Database ready, {scripts.Count} new script(s) applied"));
+        database.Send(gaugeTable.FindDifferences, differences =>
+        {
+            foreach (string difference in differences)
+                _logger.Error(difference);
+        });
+
+        Tick += database.OnTickAsync;
+        EventHandlers["onResourceStop"] += new Action<string>(stoppedResource =>
+        {
+            if (stoppedResource == resourceName)
+                database.Stop(DatabaseStopTimeout);
+        });
     }
 }
