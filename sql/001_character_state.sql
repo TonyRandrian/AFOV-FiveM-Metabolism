@@ -21,7 +21,7 @@ INSERT INTO metabolism.gauge (code) VALUES
     ('RightLeg'),
     ('Load');
 
-CREATE TABLE metabolism.charcter_state
+CREATE TABLE metabolism.character_state
 (
     character_id    TEXT PRIMARY KEY,
     saved_at        TIMESTAMPTZ NOT NULL
