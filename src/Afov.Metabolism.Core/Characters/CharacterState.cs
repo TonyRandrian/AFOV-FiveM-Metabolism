@@ -1,4 +1,7 @@
-﻿using Afov.Metabolism.Core.Common;
+﻿using System.Linq;
+
+using Afov.Metabolism.Core.Characters.Snapshot;
+using Afov.Metabolism.Core.Common;
 using Afov.Metabolism.Core.Effects;
 using Afov.Metabolism.Core.Modifiers;
 using Afov.Metabolism.Core.Vitals;
@@ -28,6 +31,20 @@ public sealed class CharacterState
     public void Die()
     {
         IsDead = true;
+    }
+
+    /// The endless changes are left out: 
+    /// only the resource that started them knows when to stop them
+    public CharacterSnapshot TakeSnapshot()
+    {
+        return new CharacterSnapshot(
+            Gauges.All.ToDictionary(gauge => gauge.Id, gauge => gauge.Value),
+            [
+                .. GaugeChanges.Active
+                    .Where(change => !change.IsEndless)
+                    .Select(change => new GaugeChangeSnapshot(
+                        change.Id, change.Gauge.Id, change.AmountPerSecond, change.RemainingSeconds))
+            ]);
     }
 
     public void Revive()

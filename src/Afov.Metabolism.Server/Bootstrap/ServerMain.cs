@@ -74,7 +74,7 @@ public sealed class ServerMain : BaseScript
             new GaugeRestrictionsSystem(config.GaugeRestrictions)
         ]);
 
-        ActiveCharacters characters = new(new InMemoryCharacterRepository(), new CharacterFactory(config.Gauges));
+        ActiveCharacters characters = new(new InMemoryCharacterRepository(), new CharacterFactory(config.Gauges, MetabolismConfig.HealthGaugeId));
         SimulationRunner runner = new(characters, pipeline, _logger);
 
         InMemoryInventory inventory = new();
