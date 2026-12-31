@@ -4,11 +4,12 @@ using System.Collections.Generic;
 using Afov.Metabolism.Core.Characters;
 using Afov.Metabolism.Core.Characters.Snapshot;
 using Afov.Metabolism.Core.Ports;
+using Afov.Metabolism.Server.Networking;
 
 namespace Afov.Metabolism.Server.Persistence;
 
 /// Loads a character when its player joins and saves it when the player leaves.
-/// The repository is only called on the database thread, so the game nev
+/// The repository is only called on the database thread, so the game never waits for it
 internal sealed class CharacterPersistence
 {
     private readonly Dictionary<string, Action> _joining = [with(StringComparer.Ordinal)];
@@ -48,7 +49,8 @@ internal sealed class CharacterPersistence
     {
         _joining.Remove(characterId);
 
-        if (_characters.Remove(characterId) is not CharacterState state)
+        if (_characters.Remove(characterId) is not CharacterState state
+            || PlayerIdentity.IsTemporary(characterId))
             return;
 
         CharacterSnapshot snapshot = state.TakeSnapshot();

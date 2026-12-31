@@ -9,6 +9,7 @@ using Afov.Metabolism.Core.Exertion;
 using Afov.Metabolism.Core.Health;
 using Afov.Metabolism.Core.Modifiers;
 using Afov.Metabolism.Core.Needs;
+using Afov.Metabolism.Core.Ports;
 using Afov.Metabolism.Core.Simulation;
 using Afov.Metabolism.Core.Treatment;
 using Afov.Metabolism.Core.Vitals;
@@ -54,10 +55,7 @@ public sealed class ServerMain : BaseScript
         MetabolismConfig config = configSource.Load();
 
         DatabaseThread database = StartDatabaseThread(resourceName);
-        string connectionString = API.GetConvar(DatabaseConvar, string.Empty);
-
-        if (connectionString.Length > 0)
-            PrepareDatabase(database, connectionString, config.Gauges);
+        ICharacterRepository repository = CreateRepository(database, config.Gauges);
         
         SimulationPipeline pipeline = new(
         [
@@ -75,7 +73,7 @@ public sealed class ServerMain : BaseScript
 
         ActiveCharacters characters = new();
         CharacterFactory factory = new(config.Gauges, MetabolismConfig.HealthGaugeId);
-        CharacterPersistence persistence = new(characters, factory, new InMemoryCharacterRepository(), database);
+        CharacterPersistence persistence = new(characters, factory, repository, database);
         SimulationRunner runner = new(characters, pipeline, _logger);
 
         InMemoryInventory inventory = new();
@@ -108,6 +106,31 @@ public sealed class ServerMain : BaseScript
         _logger.Info($"Started with {config.Gauges.Count} gauges and {pipeline.Systems.Count} simulation systems.");
     }
 
+    /// PostgreSQL when its address is set, the memory otherwise
+    private ICharacterRepository CreateRepository(DatabaseThread database, IReadOnlyList<GaugeDefinition> gauges)
+    {
+        string connectionString = API.GetConvar(DatabaseConvar, string.Empty);
+
+        if (connectionString.Length == 0)
+        {
+            _logger.Warning($"No database: {DatabaseConvar} is not set, characters are kept in memory only");
+            return new InMemoryCharacterRepository();
+        }
+
+        NpgsqlDataSource dataSource = NpgsqlDataSource.Create(connectionString);
+        DatabaseMigrator migrator = new(dataSource);
+        GaugeTable gaugeTable = new(dataSource, gauges);
+
+        database.Send(migrator.Migrate, scripts => _logger.Info($"Database ready, {scripts.Count} new script(s) applied"));
+        database.Send(gaugeTable.FindDifferences, differences =>
+        {
+            foreach (string difference in differences)
+                _logger.Error(difference);
+        });
+
+        return new PostgresCharacterRepository(dataSource);
+    }
+
     private DatabaseThread StartDatabaseThread(string resourceName)
     {
         DatabaseThread database = new(_logger);
@@ -120,22 +143,5 @@ public sealed class ServerMain : BaseScript
         });
 
         return database;
-    }
-
-    private void PrepareDatabase(
-       DatabaseThread database,
-       string connectionString,
-       IReadOnlyList<GaugeDefinition> gauges)
-    {
-        NpgsqlDataSource dataSource = NpgsqlDataSource.Create(connectionString);
-        DatabaseMigrator migrator = new(dataSource);
-        GaugeTable gaugeTable = new(dataSource, gauges);
-
-        database.Send(migrator.Migrate, scripts => _logger.Info($"Database ready, {scripts.Count} new script(s) applied"));
-        database.Send(gaugeTable.FindDifferences, differences =>
-        {
-            foreach (string difference in differences)
-                _logger.Error(difference);
-        });
     }
 }
