@@ -119,7 +119,7 @@
   {
     "gaugeId": "RightLeg",
     "minState": "Critical",
-    "walkStyle": "anim@move_lester",
+    "walkStyle": "move_heist_lester",
     "priority": 70
   }
 ]
